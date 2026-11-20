@@ -9,6 +9,8 @@ description = "Système multi-agents de support pour les tickets GitHub d'ollama
 requires-python = ">=3.12"
 dependencies = [
     "httpx>=0.27",
+    "ollama>=0.6",
+    "pydantic>=2.7",
     "python-dotenv>=1.0",
 ]
 
@@ -23,6 +25,9 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# Les tests qui appellent un vrai modèle sont exclus par défaut : `pytest -m ollama` pour les lancer.
+addopts = "-m 'not ollama'"
+markers = ["ollama: nécessite un serveur Ollama local avec le modèle par défaut"]
 
 [tool.ruff]
 line-length = 100
