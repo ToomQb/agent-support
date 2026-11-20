@@ -36,6 +36,7 @@ Windows / PowerShell.
 - Explique brièvement tes choix : je dois pouvoir les justifier en entretien.
 - Ne jamais committer .env, de clé API, ni les données brutes.
 - Ne modifie rien en dehors de ce dossier.
+- Ne lis jamais le fichier .env et n'affiche jamais le contenu des variables secrètes.
 
 ## Évaluation
 Mesurer : précision du triage, fidélité de la réponse aux sources,
