@@ -2,6 +2,7 @@
 .env
 __pycache__/
 data/
+eval/candidates.jsonl
 *.egg-info/
 .pytest_cache/
 .ruff_cache/
