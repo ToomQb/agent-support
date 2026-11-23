@@ -1,0 +1,12 @@
+{"id": "q01", "style": "précise", "question": "How do I change the folder where Ollama stores downloaded models?", "expected_paths": ["docs/faq.mdx", "docs/windows.mdx"]}
+{"id": "q02", "style": "précise", "question": "Ollama only answers on localhost, how can other machines on my network reach it?", "expected_paths": ["docs/faq.mdx"]}
+{"id": "q03", "style": "précise", "question": "How can I check whether my model is running on the GPU or on the CPU?", "expected_paths": ["docs/faq.mdx", "docs/cli.mdx"]}
+{"id": "q04", "style": "précise", "question": "How do I keep a model loaded in memory instead of it unloading after a few minutes?", "expected_paths": ["docs/faq.mdx", "docs/api.md"]}
+{"id": "q05", "style": "précise", "question": "I have two NVIDIA cards, how do I make Ollama use only one of them?", "expected_paths": ["docs/gpu.mdx"]}
+{"id": "q06", "style": "précise", "question": "How do I increase the context window size for a model?", "expected_paths": ["docs/context-length.mdx", "docs/faq.mdx", "docs/modelfile.mdx"]}
+{"id": "q07", "style": "précise", "question": "How do I import a GGUF file I downloaded from Hugging Face?", "expected_paths": ["docs/import.mdx", "docs/modelfile.mdx"]}
+{"id": "q08", "style": "précise", "question": "Where can I find the Ollama server logs on Linux?", "expected_paths": ["docs/linux.mdx", "docs/troubleshooting.mdx", "docs/faq.mdx"]}
+{"id": "q09", "style": "floue", "question": "ollama super slow, is it even using my gpu??", "expected_paths": ["docs/faq.mdx", "docs/gpu.mdx", "docs/troubleshooting.mdx"]}
+{"id": "q10", "style": "floue", "question": "my C drive is full because of the models, can i put them somewhere else", "expected_paths": ["docs/faq.mdx", "docs/windows.mdx"]}
+{"id": "q11", "style": "floue", "question": "model forgets what i said earlier in a long chat", "expected_paths": ["docs/context-length.mdx", "docs/faq.mdx", "docs/modelfile.mdx"]}
+{"id": "q12", "style": "floue", "question": "cant reach ollama from my other pc, connection refused", "expected_paths": ["docs/faq.mdx", "docs/docker.mdx"]}
