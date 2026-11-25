@@ -18,6 +18,10 @@ from agent_support.llm.base import (
 
 DEFAULT_MODEL = "qwen2.5:3b"
 DEFAULT_HOST = "http://localhost:11434"
+# Taille du contexte (tokens) fixée explicitement : sinon Ollama choisit une valeur qui
+# dépend de sa version et de la VRAM, et tronque le DÉBUT du prompt (les instructions
+# système) sans prévenir quand il déborde. qwen2.5:3b accepte jusqu'à 32k tokens.
+DEFAULT_NUM_CTX = 8192
 
 
 class OllamaClient:
@@ -36,12 +40,13 @@ class OllamaClient:
         host: str | None = None,
         temperature: float = 0.0,
         seed: int = 42,
+        num_ctx: int = DEFAULT_NUM_CTX,
         max_structured_retries: int = 1,
         client: Any | None = None,  # objet exposant .chat(...), injecté par les tests
     ) -> None:
         self.model = model
         self._host = host or DEFAULT_HOST
-        self._options = {"temperature": temperature, "seed": seed}
+        self._options = {"temperature": temperature, "seed": seed, "num_ctx": num_ctx}
         self._max_structured_retries = max_structured_retries
         self._client = client if client is not None else ollama.Client(host=self._host)
 

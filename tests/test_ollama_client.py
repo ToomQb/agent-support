@@ -52,8 +52,14 @@ def test_complete_sends_messages_and_options():
         {"role": "system", "content": "Tu es poli."},
         {"role": "user", "content": "Salut"},
     ]
-    assert call["options"] == {"temperature": 0.0, "seed": 42}
+    assert call["options"] == {"temperature": 0.0, "seed": 42, "num_ctx": 8192}
     assert call["format"] is None
+
+
+def test_num_ctx_is_configurable():
+    stub = StubOllama(["ok"])
+    OllamaClient(client=stub, num_ctx=4096).complete("Salut")
+    assert stub.calls[0]["options"]["num_ctx"] == 4096
 
 
 def test_complete_without_system_and_usage():

@@ -24,6 +24,9 @@ dev = [
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+"agent_support.agents" = ["prompts/*.md"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 # Les tests qui appellent un vrai modèle sont exclus par défaut : `pytest -m ollama` pour les lancer.

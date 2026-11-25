@@ -8,6 +8,7 @@ Les `n_eval` issues les plus récentes (par created_at, puis numéro) sont rése
 from __future__ import annotations
 
 import json
+import os
 import random
 from collections.abc import Iterable
 from dataclasses import dataclass
@@ -78,6 +79,22 @@ def split_index_eval(issues: list[dict[str, Any]], n_eval: int = 100) -> Split:
     return split
 
 
+def sample_dev_issues(split: Split, n: int, seed: int) -> list[dict[str, Any]]:
+    """Jeu de développement : n issues tirées au hasard PARMI LES ISSUES INDEXÉES.
+
+    Tirage simple (sans équilibrage par label), graine fixe. Les issues d'évaluation ne
+    peuvent pas être tirées. Attention : ces issues sont dans l'index ; pendant le
+    développement, il faudra exclure le ticket traité des résultats de recherche.
+    """
+    if not 0 < n <= len(split.index):
+        raise ValueError(f"n={n} invalide pour {len(split.index)} issues indexées")
+    population = sorted(split.index, key=lambda i: i["number"])  # indépendant de l'ordre d'entrée
+    sample = random.Random(seed).sample(population, n)
+    eval_numbers = {i["number"] for i in split.eval}
+    assert eval_numbers.isdisjoint(i["number"] for i in sample)
+    return sample
+
+
 def build_eval_candidates(
     eval_issues: list[dict[str, Any]], seed: int = 42
 ) -> list[dict[str, Any]]:
@@ -91,13 +108,19 @@ def build_eval_candidates(
 
 
 def write_jsonl(path: Path, rows: Iterable[Any], *, overwrite: bool = False) -> int:
-    """Écrit une ligne JSON par élément. Refuse d'écraser un fichier sauf `overwrite`."""
+    """Écrit une ligne JSON par élément. Refuse d'écraser un fichier sauf `overwrite`.
+
+    Écriture atomique : fichier temporaire puis `os.replace`. Un arrêt en cours
+    d'écriture laisse l'ancien fichier intact.
+    """
     if path.exists() and not overwrite:
         raise FileExistsError(path)
     path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
     count = 0
-    with path.open("w", encoding="utf-8", newline="\n") as f:
+    with tmp.open("w", encoding="utf-8", newline="\n") as f:
         for row in rows:
             f.write(json.dumps(row, ensure_ascii=False) + "\n")
             count += 1
+    os.replace(tmp, path)
     return count

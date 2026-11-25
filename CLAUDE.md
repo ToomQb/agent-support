@@ -37,6 +37,7 @@ Windows / PowerShell.
 - Ne jamais committer .env, de clé API, ni les données brutes.
 - Ne modifie rien en dehors de ce dossier.
 - Ne lis jamais le fichier .env et n'affiche jamais le contenu des variables secrètes.
+- Les issues du jeu de développement sont dans l'index : à partir de l'étape 6, exclure le ticket traité des résultats de recherche pendant le développement.
 
 ## Évaluation
 Mesurer : précision du triage, fidélité de la réponse aux sources,

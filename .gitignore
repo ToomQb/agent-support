@@ -3,6 +3,7 @@
 __pycache__/
 data/
 eval/candidates.jsonl
+eval/dev_candidates.jsonl
 *.egg-info/
 .pytest_cache/
 .ruff_cache/

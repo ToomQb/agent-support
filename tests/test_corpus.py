@@ -11,6 +11,7 @@ from agent_support.ingestion.corpus import (
     build_eval_candidates,
     load_docs,
     load_issues,
+    sample_dev_issues,
     split_index_eval,
     write_jsonl,
 )
@@ -78,6 +79,32 @@ def test_candidates_have_no_labels_and_seeded_shuffle():
     assert set(first[0]) == {
         "number", "html_url", "created_at", "title", "body", "comments", "state_reason"
     }
+
+
+def test_dev_sample_never_contains_eval_issues():
+    split = split_index_eval(make_issues(30), n_eval=10)
+
+    sample = sample_dev_issues(split, n=20, seed=7)  # tout l'index : le pire cas
+
+    eval_numbers = {i["number"] for i in split.eval}
+    assert len(sample) == 20
+    assert eval_numbers.isdisjoint(i["number"] for i in sample)
+
+
+def test_dev_sample_is_reproducible_and_order_independent():
+    issues = make_issues(30)
+    split = split_index_eval(issues, n_eval=10)
+    shuffled = split_index_eval(list(reversed(issues)), n_eval=10)
+
+    first = [i["number"] for i in sample_dev_issues(split, n=5, seed=7)]
+    assert first == [i["number"] for i in sample_dev_issues(shuffled, n=5, seed=7)]
+    assert first != [i["number"] for i in sample_dev_issues(split, n=5, seed=8)]
+
+
+@pytest.mark.parametrize("n", [0, 21])
+def test_dev_sample_rejects_invalid_size(n):
+    with pytest.raises(ValueError):
+        sample_dev_issues(split_index_eval(make_issues(30), n_eval=10), n=n, seed=7)
 
 
 def test_write_jsonl_refuses_to_overwrite(tmp_path):
