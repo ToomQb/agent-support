@@ -32,8 +32,11 @@ from agent_support.triage_eval import (
     EvalGuardError,
     Matrix,
     Metrics,
+    Recalls,
     Score,
     TicketResult,
+    balanced_accuracy,
+    balanced_baseline,
     build_summary,
     check_paths,
     compute_metrics,
@@ -61,6 +64,18 @@ def show_accuracy(title: str, acc: Accuracy, note: str = "") -> None:
     print(f"  modèle              {fmt(acc.score)}")
     print(f"  référence triviale  {fmt(acc.baseline)}  (toujours « {acc.baseline_class} »)")
     print(f"  par passage         {', '.join(f'{s.correct}/{s.total}' for s in acc.per_run)}")
+
+
+def show_recalls(title: str, rec: Recalls) -> None:
+    print(f"\nRappel par classe ({title})")
+    for cls, score in rec.items():
+        if score is None:
+            print(f"  {cls:<10} —  (aucun ticket annoté)")
+        else:
+            few = "   (trop peu de tickets pour conclure)" if score.total < 3 else ""
+            print(f"  {cls:<10} {score.correct}/{score.total} ({pct(score.rate)}){few}")
+    print(f"  exactitude équilibrée {pct(balanced_accuracy(rec))}"
+          f"   (référence triviale {pct(balanced_baseline(rec))})")
 
 
 def show_matrix(title: str, matrix: Matrix) -> None:
@@ -93,6 +108,8 @@ def report(metrics: Metrics, results: list[TicketResult]) -> None:
     show_accuracy("Priorité exacte", metrics.priority_exact)
     show_accuracy("Priorité à un niveau près", metrics.priority_within_one,
                   " — mesure INDULGENTE : P0 prédit pour un P1 compte comme juste")
+    show_recalls("type", metrics.type_recalls)
+    show_recalls("priorité", metrics.priority_recalls)
     show_matrix("Matrice du type", metrics.type_confusion)
     show_matrix("Matrice de la priorité", metrics.priority_confusion)
     print(f"\nStabilité sur {metrics.repeats} passages")

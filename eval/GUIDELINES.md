@@ -27,6 +27,10 @@ Pour décider, tu peux regarder comment le ticket a été résolu (étape 2 de l
 
 ## Cas limites et décisions prises
 
+Règle générale : le type et la priorité se jugent sur le titre et le corps du
+ticket seulement. La résolution (commentaires, raison de clôture) ne sert qu'à
+décider de l'escalade.
+
 ### 1. Règles d'arbitrage sur le `Type`
 - **Bug apparent vs comportement normal (`bug` → `question`) :** Lorsqu'un utilisateur ouvre un rapport formulé comme un bug (ex. fuite mémoire présumée, erreur de syntaxe CLI, rejet d'un fichier), mais que l'analyse confirme un comportement prévu et documenté, classer en `question` (et `P3`).
   - *Exemples :* croissance mémoire du *prefix cache* MLX plafonnée par conception à 8 GiB (#17924) ; nom de skill refusé à cause d'un underscore `_` au lieu d'un tiret `-` (#17652) ; commande `/set think false` au lieu de `/set nothink` (#17859) ; dégradation attendue d'un petit modèle avec un cache KV quantifié en `q4_0` (#17614).

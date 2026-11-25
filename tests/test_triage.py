@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -10,6 +11,7 @@ import ollama
 import pytest
 
 from agent_support.agents import Ticket, TriageAgent, TriageResult, build_prompt
+from agent_support.agents.prompts import load_prompt
 from agent_support.agents.triage import BODY_HEAD_CHARS, MAX_BODY_CHARS, prepare_body
 from agent_support.llm import FakeLLMClient, LLMError, OllamaClient
 
@@ -43,6 +45,12 @@ def test_prompt_contains_title_and_body_and_definitions():
     assert call.schema is TriageResult
     for definition in ("bug:", "question:", "feature:", "P0:", "P3:", "main problem"):
         assert definition in call.system
+
+
+@pytest.mark.parametrize("name", ["triage_system", "triage_user"])
+def test_prompts_cite_no_ticket_number(name):
+    # Règles générales seulement : un numéro trahirait une règle taillée pour un ticket du jeu.
+    assert not re.search(r"#\d+", load_prompt(name))
 
 
 def test_only_title_and_body_reach_the_llm():

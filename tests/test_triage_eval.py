@@ -15,7 +15,10 @@ from agent_support.triage_eval import (
     EvalGuardError,
     Run,
     TicketResult,
+    balanced_accuracy,
+    balanced_baseline,
     build_summary,
+    changed_tickets,
     check_paths,
     compute_metrics,
     dataset_kind,
@@ -23,7 +26,9 @@ from agent_support.triage_eval import (
     load_tickets,
     majority_class,
     prompt_hashes,
+    recalls,
     run_triage,
+    scores_from_summary,
     select_annotated,
     wilson_interval,
 )
@@ -283,3 +288,69 @@ def test_prompt_hash_changes_with_prompt_text():
     assert changed["triage_user"] == base["triage_user"]
     assert changed["combined"] != base["combined"]
     assert set(prompt_hashes()) == {"triage_system", "triage_user", "combined"}
+
+
+# --- rappels par classe et comparaison -------------------------------------------------------
+
+
+def test_recalls_on_hand_computed_case():
+    m = compute_metrics(make_results())
+
+    t = {cls: (s.correct, s.total) for cls, s in m.type_recalls.items()}
+    assert t == {"bug": (2, 3), "question": (0, 1), "feature": (1, 1)}  # #5 en erreur
+    p = {cls: (s.correct, s.total) for cls, s in m.priority_recalls.items()}
+    assert p == {"P0": (0, 1), "P1": (1, 1), "P2": (0, 1), "P3": (1, 2)}
+    assert balanced_accuracy(m.type_recalls) == pytest.approx((2 / 3 + 0 + 1) / 3)
+    assert balanced_accuracy(m.priority_recalls) == pytest.approx((0 + 1 + 0 + 0.5) / 4)
+
+
+def test_absent_class_has_undefined_recall_and_is_left_out():
+    matrix = {"P0": {"P0": 1, "P1": 0}, "P1": {"P0": 0, "P1": 0}, "P3": {"P0": 1, "P1": 1}}
+    rec = recalls(matrix)
+    assert rec["P1"] is None  # aucun ticket annoté P1 : indéfini, pas 0 %
+    assert balanced_accuracy(rec) == pytest.approx((1 + 0) / 2)
+    assert balanced_baseline(rec) == pytest.approx(1 / 2)
+
+
+def test_always_majority_class_gets_one_over_k():
+    # 5 bugs, 3 questions, 1 feature, tout prédit « bug » : exactitude 5/9, équilibrée 1/3
+    matrix = {"bug": {"bug": 5}, "question": {"bug": 3}, "feature": {"bug": 1}}
+    rec = recalls(matrix)
+    assert balanced_accuracy(rec) == pytest.approx(1 / 3) == balanced_baseline(rec)
+
+
+def test_summary_contains_recalls_and_balanced_accuracy():
+    results = make_results()
+    d = build_summary(results, compute_metrics(results))["metrics"]
+    assert d["type_recalls"]["bug"]["correct"] == 2 and d["type_recalls"]["bug"]["total"] == 3
+    assert d["priority_recalls"]["P3"]["total"] == 2
+    assert d["type_balanced"]["rate"] == pytest.approx(5 / 9, abs=1e-4)
+    assert d["type_balanced"]["baseline"] == pytest.approx(1 / 3, abs=1e-4)
+
+
+def test_scores_from_old_summary_without_recall_fields():
+    results = make_results()
+    m = compute_metrics(results)
+    summary = build_summary(results, m)
+    for key in ("type_recalls", "type_balanced", "priority_recalls", "priority_balanced"):
+        del summary["metrics"][key]  # format des résumés v1
+
+    s = scores_from_summary(json.loads(json.dumps(summary)))  # aller-retour JSON
+
+    assert s.type_recalls == m.type_recalls
+    assert s.priority_recalls == m.priority_recalls
+    assert (s.type_accuracy.correct, s.priority_exact.correct) == (3, 2)
+    assert s.stable.correct == m.stable.correct
+
+
+def test_changed_tickets_lists_only_changes():
+    old = build_summary(make_results(), compute_metrics(make_results()))
+    new_results = make_results()
+    new_results[2] = result(3, ann(3, "question", 3), ("question", 3), ("question", 3))
+    new_results[4] = result(5, ann(5, "bug", 0), ("bug", 0))
+    new = build_summary(new_results, compute_metrics(new_results))
+
+    assert changed_tickets(old, new) == [
+        (3, "question P3", "bug P1", "question P3"),
+        (5, "bug P0", ERROR, "bug P0"),
+    ]

@@ -307,6 +307,44 @@ def _p(level: int | None) -> str:
     return ERROR if level is None else f"P{level}"
 
 
+Recalls = dict[str, Score | None]
+
+
+def recalls(matrix: Matrix) -> Recalls:
+    """Rappel de chaque classe annotée (ligne) : bien classés / annotés dans cette classe.
+
+    None si la classe n'a aucun ticket annoté (rappel indéfini, pas 0).
+    Calculé depuis la matrice : marche aussi sur les résumés JSON plus anciens.
+    """
+    result: Recalls = {}
+    for cls, row in matrix.items():
+        total = sum(row.values())
+        result[cls] = Score(row.get(cls, 0), total) if total else None
+    return result
+
+
+def balanced_accuracy(rec: Recalls) -> float:
+    """Moyenne des rappels des classes présentes : chaque classe pèse autant."""
+    present = [s.rate for s in rec.values() if s is not None]
+    if not present:
+        raise ValueError("aucune classe annotée")
+    return sum(present) / len(present)
+
+
+def balanced_baseline(rec: Recalls) -> float:
+    """Toujours prédire une même classe : rappel 1 sur elle, 0 ailleurs -> 1/K."""
+    return 1 / sum(1 for s in rec.values() if s is not None)
+
+
+def _recalls_to_dict(rec: Recalls) -> dict[str, Any]:
+    return {cls: s.to_dict() if s else None for cls, s in rec.items()}
+
+
+def _balanced_to_dict(rec: Recalls) -> dict[str, float]:
+    return {"rate": round(balanced_accuracy(rec), 4),
+            "baseline": round(balanced_baseline(rec), 4)}
+
+
 @dataclass(frozen=True)
 class Metrics:
     n: int
@@ -324,6 +362,14 @@ class Metrics:
     mean_input_tokens: float
     mean_output_tokens: float
 
+    @property
+    def type_recalls(self) -> Recalls:
+        return recalls(self.type_confusion)
+
+    @property
+    def priority_recalls(self) -> Recalls:
+        return recalls(self.priority_confusion)
+
     def to_dict(self) -> dict[str, Any]:
         return {
             "n": self.n,
@@ -331,6 +377,10 @@ class Metrics:
             "type_accuracy": self.type_accuracy.to_dict(),
             "priority_exact": self.priority_exact.to_dict(),
             "priority_within_one": self.priority_within_one.to_dict(),
+            "type_recalls": _recalls_to_dict(self.type_recalls),
+            "type_balanced": _balanced_to_dict(self.type_recalls),
+            "priority_recalls": _recalls_to_dict(self.priority_recalls),
+            "priority_balanced": _balanced_to_dict(self.priority_recalls),
             "type_confusion": self.type_confusion,
             "priority_confusion": self.priority_confusion,
             "stability": {"type_and_priority": self.stable.to_dict(),
@@ -452,3 +502,59 @@ def build_summary(
             for r in results
         ],
     }
+
+
+# --- comparaison de deux résumés ------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class SummaryScores:
+    """Scores relus d'un résumé JSON (rappels recalculés depuis les matrices)."""
+
+    type_accuracy: Score
+    priority_exact: Score
+    priority_within_one: Score
+    type_recalls: Recalls
+    priority_recalls: Recalls
+    stable: Score
+    type_stable: Score
+
+
+def _score(d: dict[str, Any]) -> Score:
+    return Score(d["correct"], d["total"])
+
+
+def scores_from_summary(summary: dict[str, Any]) -> SummaryScores:
+    m = summary["metrics"]
+    return SummaryScores(
+        type_accuracy=_score(m["type_accuracy"]),
+        priority_exact=_score(m["priority_exact"]),
+        priority_within_one=_score(m["priority_within_one"]),
+        type_recalls=recalls(m["type_confusion"]),
+        priority_recalls=recalls(m["priority_confusion"]),
+        stable=_score(m["stability"]["type_and_priority"]),
+        type_stable=_score(m["stability"]["type_only"]),
+    )
+
+
+def _summary_label(predicted: dict[str, Any]) -> str:
+    if predicted["priority"] is None:
+        return ERROR
+    return f"{predicted['type']} P{predicted['priority']}"
+
+
+def changed_tickets(
+    old: dict[str, Any], new: dict[str, Any]
+) -> list[tuple[int, str, str, str]]:
+    """(numéro, annotation, prédiction avant, prédiction après) des tickets qui ont changé."""
+    before = {t["number"]: t for t in old["tickets"]}
+    changed = []
+    for t in new["tickets"]:
+        prev = before.get(t["number"])
+        if prev is None:
+            continue
+        a, b = _summary_label(prev["predicted"]), _summary_label(t["predicted"])
+        if a != b:
+            e = t["expected"]
+            changed.append((t["number"], f"{e['type']} P{e['priority']}", a, b))
+    return sorted(changed)
