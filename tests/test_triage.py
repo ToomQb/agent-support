@@ -54,7 +54,13 @@ def test_prompts_cite_no_ticket_number(name):
 
 
 def test_prompt_examples_follow_schema_and_rules():
-    answers = re.findall(r"^Answer: (\{.*\})$", load_prompt("triage_system"), re.MULTILINE)
+    # Les exemples sont facultatifs (v2 : aucun ; v3 : un par type, tag prompt-v3).
+    system = load_prompt("triage_system")
+    answers = re.findall(r"^Answer: (\{.*\})$", system, re.MULTILINE)
+    if "## Examples" not in system:
+        assert not answers
+        return
+    assert answers, "section Examples sans ligne « Answer: {...} » lisible"
     examples = [TriageResult.model_validate_json(a) for a in answers]
 
     assert sorted(e.type for e in examples) == ["bug", "feature", "question"]
