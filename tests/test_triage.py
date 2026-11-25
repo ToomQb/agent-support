@@ -53,6 +53,18 @@ def test_prompts_cite_no_ticket_number(name):
     assert not re.search(r"#\d+", load_prompt(name))
 
 
+def test_prompt_examples_follow_schema_and_rules():
+    answers = re.findall(r"^Answer: (\{.*\})$", load_prompt("triage_system"), re.MULTILINE)
+    examples = [TriageResult.model_validate_json(a) for a in answers]
+
+    assert sorted(e.type for e in examples) == ["bug", "feature", "question"]
+    for e in examples:
+        if e.type in ("question", "feature"):
+            assert e.priority == "P3"  # règle « question ou feature -> P3 »
+    for a in answers:  # justification en premier, comme le schéma
+        assert a.startswith('{"justification"')
+
+
 def test_only_title_and_body_reach_the_llm():
     llm, _ = triage(ISSUE, [VALID])
     sent = llm.calls[0].prompt + llm.calls[0].system
