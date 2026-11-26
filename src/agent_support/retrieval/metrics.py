@@ -28,3 +28,8 @@ def hit_rates(ranks: Sequence[int | None], ks: Iterable[int] = (1, 3, 5)) -> dic
     if not ranks:
         return {k: 0.0 for k in ks}
     return {k: sum(r is not None and r <= k for r in ranks) / len(ranks) for k in ks}
+
+
+def hit_counts(ranks: Sequence[int | None], ks: Iterable[int] = (1, 3, 5)) -> dict[int, int]:
+    """Nombre de questions dont la première source attendue est dans le top k (en entiers)."""
+    return {k: sum(r is not None and r <= k for r in ranks) for k in ks}

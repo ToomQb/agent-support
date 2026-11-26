@@ -58,3 +58,17 @@ def test_usage_is_approximated():
 
 def test_satisfies_protocol():
     assert isinstance(FakeLLMClient(), LLMClient)
+
+
+# --- choix du modèle du pipeline ------------------------------------------------------------
+
+
+def test_resolve_model_order_and_triage_default_unchanged():
+    from agent_support.llm import PIPELINE_DEFAULT_MODEL, resolve_model
+    from agent_support.llm.ollama_client import DEFAULT_MODEL
+
+    assert resolve_model(None, env={}) == PIPELINE_DEFAULT_MODEL == "qwen2.5:7b"
+    assert resolve_model(None, env={"LLM_MODEL": "mistral:7b"}) == "mistral:7b"
+    assert resolve_model(None, env={"LLM_MODEL": "  "}) == "qwen2.5:7b"
+    assert resolve_model("llama3:8b", env={"LLM_MODEL": "mistral:7b"}) == "llama3:8b"
+    assert DEFAULT_MODEL == "qwen2.5:3b"  # le triage, figé, ne suit pas LLM_MODEL

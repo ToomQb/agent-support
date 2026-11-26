@@ -79,8 +79,9 @@ def test_unknown_source_type(client, embedding):
         get_collection(client, "wiki", embedding)
 
 
-def test_telemetry_is_disabled(client):
-    assert client.get_settings().anonymized_telemetry is False
+def test_telemetry_is_disabled(tmp_path):
+    # Le client de production, pas la fixture (en mémoire).
+    assert open_client(tmp_path / "db").get_settings().anonymized_telemetry is False
 
 
 def test_index_persists_on_disk(tmp_path, embedding):

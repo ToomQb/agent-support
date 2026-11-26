@@ -6,6 +6,8 @@ Ajouter un fournisseur (API distante…) = une classe respectant `LLMClient`
 
 from __future__ import annotations
 
+import os
+from collections.abc import Mapping
 from typing import Any
 
 from agent_support.llm.base import (
@@ -21,6 +23,16 @@ from agent_support.llm.ollama_client import DEFAULT_MODEL, OllamaClient
 
 PROVIDERS = ("ollama", "fake")
 
+# Modèle des agents de recherche et de rédaction. Le triage garde DEFAULT_MODEL (qwen2.5:3b),
+# mesuré et figé (tag triage-v2) : LLM_MODEL ne le concerne pas.
+PIPELINE_DEFAULT_MODEL = "qwen2.5:7b"
+MODEL_ENV_VAR = "LLM_MODEL"
+
+
+def resolve_model(explicit: str | None = None, env: Mapping[str, str] = os.environ) -> str:
+    """Modèle du pipeline : option du script, sinon LLM_MODEL, sinon qwen2.5:7b."""
+    return explicit or env.get(MODEL_ENV_VAR, "").strip() or PIPELINE_DEFAULT_MODEL
+
 
 def create_llm(provider: str = "ollama", model: str | None = None, **kwargs: Any) -> LLMClient:
     """Construit le client LLM demandé (point de bascule unique)."""
@@ -32,6 +44,8 @@ def create_llm(provider: str = "ollama", model: str | None = None, **kwargs: Any
 
 
 __all__ = [
+    "MODEL_ENV_VAR",
+    "PIPELINE_DEFAULT_MODEL",
     "PROVIDERS",
     "FakeLLMClient",
     "LLMClient",
@@ -42,4 +56,5 @@ __all__ = [
     "StructuredResponse",
     "create_llm",
     "parse_structured",
+    "resolve_model",
 ]

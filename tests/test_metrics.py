@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 
 from agent_support.retrieval import Source
-from agent_support.retrieval.metrics import doc_path, first_relevant_rank, hit_rates
+from agent_support.retrieval.metrics import doc_path, first_relevant_rank, hit_counts, hit_rates
 
 
 def source(source_id: str, source_type: str = "doc") -> Source:
@@ -30,3 +30,8 @@ def test_hit_rates():
     assert rates == {1: 0.25, 3: 0.5, 5: 0.75}
     assert hit_rates([]) == {1: 0.0, 3: 0.0, 5: 0.0}
     assert hit_rates([3], ks=(2, 3)) == pytest.approx({2: 0.0, 3: 1.0})
+
+
+def test_hit_counts_are_integers():
+    assert hit_counts([1, 2, 4, None]) == {1: 1, 3: 2, 5: 3}
+    assert hit_counts([]) == {1: 0, 3: 0, 5: 0}

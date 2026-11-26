@@ -47,7 +47,18 @@ def test_prompt_contains_title_and_body_and_definitions():
         assert definition in call.system
 
 
-@pytest.mark.parametrize("name", ["triage_system", "triage_user"])
+PROMPT_NAMES = sorted(
+    p.stem for p in (Path(__file__).parents[1] / "src/agent_support/agents/prompts").glob("*.md")
+)
+
+
+def test_all_prompt_files_are_checked():
+    assert {"triage_system", "research_system", "answer_system", "answer_user"} <= set(
+        PROMPT_NAMES
+    )
+
+
+@pytest.mark.parametrize("name", PROMPT_NAMES)
 def test_prompts_cite_no_ticket_number(name):
     # Règles générales seulement : un numéro trahirait une règle taillée pour un ticket du jeu.
     assert not re.search(r"#\d+", load_prompt(name))

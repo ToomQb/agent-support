@@ -8,6 +8,25 @@ Choix principaux :
   identifiants qui ne correspondent plus à aucun chunk (une issue passée de 9 à 8
   chunks ne laisse pas traîner son ancien #8).
 - Télémétrie désactivée explicitement, quelle que soit la version de ChromaDB.
+
+Défaut connu de ChromaDB 1.5.9 (« Error creating hnsw segment reader: Nothing found
+on disk »), mesuré sous Windows avec des collections de quelques chunks :
+- établi : l'échec est aléatoire, de 0,7 % à 2,8 % des essais selon les séries
+  (3/400 à 11/400) ; il se reproduit hors
+  de pytest et dans un processus neuf avec un seul client (1 sur 150) ;
+- établi : dans tous les cas observés, le même client a accédé à « docs », puis à
+  « issues », puis de nouveau à « docs » ; c'est ce dernier accès qui échoue, que le
+  premier accès soit une écriture ou une lecture ; aucun échec observé avec une
+  seule collection (0 sur 300) ;
+- établi : une fois en échec, le client le reste ; un nouveau client relit les données
+  sans erreur ; un délai avant la requête ou le vidage du cache des clients ne change
+  rien ; en mémoire (EphemeralClient), le même scénario renvoie zéro résultat sans
+  erreur ;
+- établi : sur l'index réel (816 docs, 1 814 issues), 656 requêtes alternées docs /
+  issues dans 41 processus neufs n'ont donné aucun échec ;
+- hypothèse NON vérifiée : la cause serait dans la gestion en mémoire des index HNSW
+  du client quand il passe d'une collection à l'autre, et toucherait surtout les très
+  petites collections. Le risque pour la production n'est ni prouvé ni exclu.
 """
 
 from __future__ import annotations

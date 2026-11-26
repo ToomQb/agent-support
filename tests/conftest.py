@@ -1,4 +1,7 @@
-"""Fixtures partagées : embedding factice et client ChromaDB dans un dossier temporaire."""
+"""Fixtures partagées : embedding factice, faux ChromaDB (logique), vrai ChromaDB.
+
+Le vrai ChromaDB n'est utilisé qu'avec une collection interrogée par client.
+"""
 
 from __future__ import annotations
 
@@ -8,7 +11,9 @@ from typing import Any
 
 import numpy as np
 import pytest
+from chromadb.api import ClientAPI
 from chromadb.api.types import Documents, EmbeddingFunction, Embeddings
+from fake_chroma import FakeChromaClient
 
 from agent_support.ingestion.chunking import Chunk
 from agent_support.retrieval import open_client
@@ -54,8 +59,19 @@ def embedding() -> HashEmbedding:
 
 
 @pytest.fixture
-def client(tmp_path):
+def client(tmp_path) -> ClientAPI:
+    """Vrai client ChromaDB (celui de la production), dans un dossier propre au test.
+
+    À n'utiliser qu'avec UNE collection interrogée par client : au-delà, ChromaDB 1.5.9
+    échoue au hasard (voir retrieval/index.py). Pour la logique, utiliser fake_client.
+    """
     return open_client(tmp_path / "chroma")
+
+
+@pytest.fixture
+def fake_client() -> FakeChromaClient:
+    """Faux ChromaDB exact et déterministe, pour les tests de logique (voir fake_chroma.py)."""
+    return FakeChromaClient()
 
 
 def doc_chunk(i: int, text: str, path: str = "docs/faq.mdx") -> Chunk:
