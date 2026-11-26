@@ -1,0 +1,913 @@
+{
+  "date": "2026-11-25T12:17:03+01:00",
+  "dataset": "dev",
+  "candidates_file": "dev_candidates.jsonl",
+  "annotations_file": "dev_annotations.jsonl",
+  "annotations_sha256": "64bf54e5bf1724be22cfb70cba6647b1d8240f9f1ab7beed2704ce4888009732",
+  "model": "qwen2.5:7b",
+  "num_ctx": 8192,
+  "repeats": 3,
+  "prompt_sha256": {
+    "triage_system": "257035900da1f895f7d303b272d43dd29a80239b929178bb207642cba69e6e02",
+    "triage_user": "4ef051fe9e98e0b10e5aac658cbf09bce4da329459ce18ab0f77aa76f5c0a123",
+    "combined": "0d154990a275ac7257c7e1f663469dc13258b15382041a6ae107e42c1de42f22"
+  },
+  "git": {
+    "commit": "de60aef",
+    "dirty": false
+  },
+  "metrics": {
+    "n": 24,
+    "repeats": 3,
+    "type_accuracy": {
+      "correct": 16,
+      "total": 24,
+      "rate": 0.6667,
+      "ci95": [
+        0.4671,
+        0.8203
+      ],
+      "baseline": {
+        "predicts": "bug",
+        "correct": 11,
+        "total": 24,
+        "rate": 0.4583,
+        "ci95": [
+          0.2789,
+          0.6493
+        ]
+      },
+      "per_run": [
+        {
+          "correct": 15,
+          "total": 24,
+          "rate": 0.625,
+          "ci95": [
+            0.4271,
+            0.7884
+          ]
+        },
+        {
+          "correct": 16,
+          "total": 24,
+          "rate": 0.6667,
+          "ci95": [
+            0.4671,
+            0.8203
+          ]
+        },
+        {
+          "correct": 16,
+          "total": 24,
+          "rate": 0.6667,
+          "ci95": [
+            0.4671,
+            0.8203
+          ]
+        }
+      ]
+    },
+    "priority_exact": {
+      "correct": 15,
+      "total": 24,
+      "rate": 0.625,
+      "ci95": [
+        0.4271,
+        0.7884
+      ],
+      "baseline": {
+        "predicts": "P3",
+        "correct": 16,
+        "total": 24,
+        "rate": 0.6667,
+        "ci95": [
+          0.4671,
+          0.8203
+        ]
+      },
+      "per_run": [
+        {
+          "correct": 15,
+          "total": 24,
+          "rate": 0.625,
+          "ci95": [
+            0.4271,
+            0.7884
+          ]
+        },
+        {
+          "correct": 15,
+          "total": 24,
+          "rate": 0.625,
+          "ci95": [
+            0.4271,
+            0.7884
+          ]
+        },
+        {
+          "correct": 15,
+          "total": 24,
+          "rate": 0.625,
+          "ci95": [
+            0.4271,
+            0.7884
+          ]
+        }
+      ]
+    },
+    "priority_within_one": {
+      "correct": 21,
+      "total": 24,
+      "rate": 0.875,
+      "ci95": [
+        0.69,
+        0.9566
+      ],
+      "baseline": {
+        "predicts": "P3",
+        "correct": 23,
+        "total": 24,
+        "rate": 0.9583,
+        "ci95": [
+          0.7976,
+          0.9926
+        ]
+      },
+      "per_run": [
+        {
+          "correct": 21,
+          "total": 24,
+          "rate": 0.875,
+          "ci95": [
+            0.69,
+            0.9566
+          ]
+        },
+        {
+          "correct": 21,
+          "total": 24,
+          "rate": 0.875,
+          "ci95": [
+            0.69,
+            0.9566
+          ]
+        },
+        {
+          "correct": 21,
+          "total": 24,
+          "rate": 0.875,
+          "ci95": [
+            0.69,
+            0.9566
+          ]
+        }
+      ]
+    },
+    "type_recalls": {
+      "bug": {
+        "correct": 10,
+        "total": 11,
+        "rate": 0.9091,
+        "ci95": [
+          0.6226,
+          0.9838
+        ]
+      },
+      "question": {
+        "correct": 4,
+        "total": 10,
+        "rate": 0.4,
+        "ci95": [
+          0.1682,
+          0.6873
+        ]
+      },
+      "feature": {
+        "correct": 2,
+        "total": 3,
+        "rate": 0.6667,
+        "ci95": [
+          0.2077,
+          0.9385
+        ]
+      }
+    },
+    "type_balanced": {
+      "rate": 0.6586,
+      "baseline": 0.3333
+    },
+    "priority_recalls": {
+      "P0": {
+        "correct": 1,
+        "total": 1,
+        "rate": 1.0,
+        "ci95": [
+          0.2065,
+          1.0
+        ]
+      },
+      "P1": null,
+      "P2": {
+        "correct": 6,
+        "total": 7,
+        "rate": 0.8571,
+        "ci95": [
+          0.4869,
+          0.9743
+        ]
+      },
+      "P3": {
+        "correct": 8,
+        "total": 16,
+        "rate": 0.5,
+        "ci95": [
+          0.28,
+          0.72
+        ]
+      }
+    },
+    "priority_balanced": {
+      "rate": 0.7857,
+      "baseline": 0.3333
+    },
+    "type_confusion": {
+      "bug": {
+        "bug": 10,
+        "question": 1,
+        "feature": 0,
+        "erreur": 0
+      },
+      "question": {
+        "bug": 6,
+        "question": 4,
+        "feature": 0,
+        "erreur": 0
+      },
+      "feature": {
+        "bug": 0,
+        "question": 1,
+        "feature": 2,
+        "erreur": 0
+      }
+    },
+    "priority_confusion": {
+      "P0": {
+        "P0": 1,
+        "P1": 0,
+        "P2": 0,
+        "P3": 0,
+        "erreur": 0
+      },
+      "P1": {
+        "P0": 0,
+        "P1": 0,
+        "P2": 0,
+        "P3": 0,
+        "erreur": 0
+      },
+      "P2": {
+        "P0": 0,
+        "P1": 1,
+        "P2": 6,
+        "P3": 0,
+        "erreur": 0
+      },
+      "P3": {
+        "P0": 0,
+        "P1": 3,
+        "P2": 5,
+        "P3": 8,
+        "erreur": 0
+      }
+    },
+    "stability": {
+      "type_and_priority": {
+        "correct": 23,
+        "total": 24,
+        "rate": 0.9583,
+        "ci95": [
+          0.7976,
+          0.9926
+        ]
+      },
+      "type_only": {
+        "correct": 23,
+        "total": 24,
+        "rate": 0.9583,
+        "ci95": [
+          0.7976,
+          0.9926
+        ]
+      }
+    },
+    "cost": {
+      "failed_runs": 0,
+      "total_runs": 72,
+      "median_latency_s": 0.797,
+      "mean_input_tokens": 1163.9,
+      "mean_output_tokens": 52.0
+    }
+  },
+  "tickets": [
+    {
+      "number": 16622,
+      "expected": {
+        "type": "question",
+        "priority": 3
+      },
+      "predicted": {
+        "type": "bug",
+        "priority": 2
+      },
+      "runs": [
+        {
+          "type": "bug",
+          "priority": 2
+        },
+        {
+          "type": "bug",
+          "priority": 2
+        },
+        {
+          "type": "bug",
+          "priority": 2
+        }
+      ]
+    },
+    {
+      "number": 16642,
+      "expected": {
+        "type": "bug",
+        "priority": 3
+      },
+      "predicted": {
+        "type": "bug",
+        "priority": 2
+      },
+      "runs": [
+        {
+          "type": "bug",
+          "priority": 2
+        },
+        {
+          "type": "bug",
+          "priority": 2
+        },
+        {
+          "type": "bug",
+          "priority": 2
+        }
+      ]
+    },
+    {
+      "number": 16652,
+      "expected": {
+        "type": "question",
+        "priority": 3
+      },
+      "predicted": {
+        "type": "question",
+        "priority": 3
+      },
+      "runs": [
+        {
+          "type": "question",
+          "priority": 3
+        },
+        {
+          "type": "question",
+          "priority": 3
+        },
+        {
+          "type": "question",
+          "priority": 3
+        }
+      ]
+    },
+    {
+      "number": 16654,
+      "expected": {
+        "type": "bug",
+        "priority": 0
+      },
+      "predicted": {
+        "type": "bug",
+        "priority": 0
+      },
+      "runs": [
+        {
+          "type": "bug",
+          "priority": 0
+        },
+        {
+          "type": "bug",
+          "priority": 0
+        },
+        {
+          "type": "bug",
+          "priority": 0
+        }
+      ]
+    },
+    {
+      "number": 16675,
+      "expected": {
+        "type": "question",
+        "priority": 3
+      },
+      "predicted": {
+        "type": "question",
+        "priority": 3
+      },
+      "runs": [
+        {
+          "type": "question",
+          "priority": 3
+        },
+        {
+          "type": "question",
+          "priority": 3
+        },
+        {
+          "type": "question",
+          "priority": 3
+        }
+      ]
+    },
+    {
+      "number": 16677,
+      "expected": {
+        "type": "bug",
+        "priority": 2
+      },
+      "predicted": {
+        "type": "question",
+        "priority": 2
+      },
+      "runs": [
+        {
+          "type": "question",
+          "priority": 2
+        },
+        {
+          "type": "question",
+          "priority": 2
+        },
+        {
+          "type": "question",
+          "priority": 2
+        }
+      ]
+    },
+    {
+      "number": 16700,
+      "expected": {
+        "type": "question",
+        "priority": 3
+      },
+      "predicted": {
+        "type": "bug",
+        "priority": 3
+      },
+      "runs": [
+        {
+          "type": "bug",
+          "priority": 3
+        },
+        {
+          "type": "bug",
+          "priority": 3
+        },
+        {
+          "type": "bug",
+          "priority": 3
+        }
+      ]
+    },
+    {
+      "number": 16706,
+      "expected": {
+        "type": "feature",
+        "priority": 3
+      },
+      "predicted": {
+        "type": "feature",
+        "priority": 3
+      },
+      "runs": [
+        {
+          "type": "feature",
+          "priority": 3
+        },
+        {
+          "type": "feature",
+          "priority": 3
+        },
+        {
+          "type": "feature",
+          "priority": 3
+        }
+      ]
+    },
+    {
+      "number": 16708,
+      "expected": {
+        "type": "feature",
+        "priority": 3
+      },
+      "predicted": {
+        "type": "feature",
+        "priority": 3
+      },
+      "runs": [
+        {
+          "type": "feature",
+          "priority": 3
+        },
+        {
+          "type": "feature",
+          "priority": 3
+        },
+        {
+          "type": "feature",
+          "priority": 3
+        }
+      ]
+    },
+    {
+      "number": 16810,
+      "expected": {
+        "type": "bug",
+        "priority": 2
+      },
+      "predicted": {
+        "type": "bug",
+        "priority": 2
+      },
+      "runs": [
+        {
+          "type": "bug",
+          "priority": 2
+        },
+        {
+          "type": "bug",
+          "priority": 2
+        },
+        {
+          "type": "bug",
+          "priority": 2
+        }
+      ]
+    },
+    {
+      "number": 16965,
+      "expected": {
+        "type": "feature",
+        "priority": 3
+      },
+      "predicted": {
+        "type": "question",
+        "priority": 3
+      },
+      "runs": [
+        {
+          "type": "question",
+          "priority": 3
+        },
+        {
+          "type": "question",
+          "priority": 3
+        },
+        {
+          "type": "question",
+          "priority": 3
+        }
+      ]
+    },
+    {
+      "number": 17006,
+      "expected": {
+        "type": "bug",
+        "priority": 2
+      },
+      "predicted": {
+        "type": "bug",
+        "priority": 2
+      },
+      "runs": [
+        {
+          "type": "bug",
+          "priority": 2
+        },
+        {
+          "type": "bug",
+          "priority": 2
+        },
+        {
+          "type": "bug",
+          "priority": 2
+        }
+      ]
+    },
+    {
+      "number": 17279,
+      "expected": {
+        "type": "question",
+        "priority": 3
+      },
+      "predicted": {
+        "type": "question",
+        "priority": 3
+      },
+      "runs": [
+        {
+          "type": "feature",
+          "priority": 3
+        },
+        {
+          "type": "question",
+          "priority": 3
+        },
+        {
+          "type": "question",
+          "priority": 3
+        }
+      ]
+    },
+    {
+      "number": 17405,
+      "expected": {
+        "type": "bug",
+        "priority": 3
+      },
+      "predicted": {
+        "type": "bug",
+        "priority": 1
+      },
+      "runs": [
+        {
+          "type": "bug",
+          "priority": 1
+        },
+        {
+          "type": "bug",
+          "priority": 1
+        },
+        {
+          "type": "bug",
+          "priority": 1
+        }
+      ]
+    },
+    {
+      "number": 17491,
+      "expected": {
+        "type": "bug",
+        "priority": 2
+      },
+      "predicted": {
+        "type": "bug",
+        "priority": 1
+      },
+      "runs": [
+        {
+          "type": "bug",
+          "priority": 1
+        },
+        {
+          "type": "bug",
+          "priority": 1
+        },
+        {
+          "type": "bug",
+          "priority": 1
+        }
+      ]
+    },
+    {
+      "number": 17604,
+      "expected": {
+        "type": "bug",
+        "priority": 2
+      },
+      "predicted": {
+        "type": "bug",
+        "priority": 2
+      },
+      "runs": [
+        {
+          "type": "bug",
+          "priority": 2
+        },
+        {
+          "type": "bug",
+          "priority": 2
+        },
+        {
+          "type": "bug",
+          "priority": 2
+        }
+      ]
+    },
+    {
+      "number": 17614,
+      "expected": {
+        "type": "question",
+        "priority": 3
+      },
+      "predicted": {
+        "type": "bug",
+        "priority": 1
+      },
+      "runs": [
+        {
+          "type": "bug",
+          "priority": 1
+        },
+        {
+          "type": "bug",
+          "priority": 1
+        },
+        {
+          "type": "bug",
+          "priority": 1
+        }
+      ]
+    },
+    {
+      "number": 17652,
+      "expected": {
+        "type": "question",
+        "priority": 3
+      },
+      "predicted": {
+        "type": "bug",
+        "priority": 2
+      },
+      "runs": [
+        {
+          "type": "bug",
+          "priority": 2
+        },
+        {
+          "type": "bug",
+          "priority": 2
+        },
+        {
+          "type": "bug",
+          "priority": 2
+        }
+      ]
+    },
+    {
+      "number": 17804,
+      "expected": {
+        "type": "bug",
+        "priority": 2
+      },
+      "predicted": {
+        "type": "bug",
+        "priority": 2
+      },
+      "runs": [
+        {
+          "type": "bug",
+          "priority": 2
+        },
+        {
+          "type": "bug",
+          "priority": 2
+        },
+        {
+          "type": "bug",
+          "priority": 2
+        }
+      ]
+    },
+    {
+      "number": 17859,
+      "expected": {
+        "type": "question",
+        "priority": 3
+      },
+      "predicted": {
+        "type": "question",
+        "priority": 3
+      },
+      "runs": [
+        {
+          "type": "question",
+          "priority": 3
+        },
+        {
+          "type": "question",
+          "priority": 3
+        },
+        {
+          "type": "question",
+          "priority": 3
+        }
+      ]
+    },
+    {
+      "number": 17889,
+      "expected": {
+        "type": "question",
+        "priority": 3
+      },
+      "predicted": {
+        "type": "bug",
+        "priority": 2
+      },
+      "runs": [
+        {
+          "type": "bug",
+          "priority": 2
+        },
+        {
+          "type": "bug",
+          "priority": 2
+        },
+        {
+          "type": "bug",
+          "priority": 2
+        }
+      ]
+    },
+    {
+      "number": 17924,
+      "expected": {
+        "type": "question",
+        "priority": 3
+      },
+      "predicted": {
+        "type": "bug",
+        "priority": 1
+      },
+      "runs": [
+        {
+          "type": "bug",
+          "priority": 1
+        },
+        {
+          "type": "bug",
+          "priority": 1
+        },
+        {
+          "type": "bug",
+          "priority": 1
+        }
+      ]
+    },
+    {
+      "number": 18007,
+      "expected": {
+        "type": "bug",
+        "priority": 2
+      },
+      "predicted": {
+        "type": "bug",
+        "priority": 2
+      },
+      "runs": [
+        {
+          "type": "bug",
+          "priority": 2
+        },
+        {
+          "type": "bug",
+          "priority": 2
+        },
+        {
+          "type": "bug",
+          "priority": 2
+        }
+      ]
+    },
+    {
+      "number": 18283,
+      "expected": {
+        "type": "bug",
+        "priority": 3
+      },
+      "predicted": {
+        "type": "bug",
+        "priority": 2
+      },
+      "runs": [
+        {
+          "type": "bug",
+          "priority": 2
+        },
+        {
+          "type": "bug",
+          "priority": 2
+        },
+        {
+          "type": "bug",
+          "priority": 2
+        }
+      ]
+    }
+  ]
+}
