@@ -125,3 +125,26 @@ def test_invalid_output_raises_llm_error(output):
 def test_150_words_is_accepted():
     _, outcome = run(draft("word " * 150, []))
     assert len(outcome.draft.answer.split()) == 150
+
+
+# --- nouvelle rédaction (étape 7) -----------------------------------------------------------
+
+
+def test_revision_prompt_contains_previous_answer_and_problems():
+    from agent_support.agents.answer import Revision
+
+    llm = FakeLLMClient([draft("Set OLLAMA_MODELS [S1].", ["S1"])])
+    revision = Revision("Set OLLAMA_LOG_PATH [S1].", ("OLLAMA_LOG_PATH does not appear.",))
+
+    AnswerAgent(llm).answer(TICKET, SOURCES, revision=revision)
+
+    call = llm.calls[0]
+    assert "Your previous answer was:\n\nSet OLLAMA_LOG_PATH [S1]." in call.prompt
+    assert "- OLLAMA_LOG_PATH does not appear." in call.prompt
+    assert "[S1] (doc) FAQ > Where are models stored?" in call.prompt
+    assert "Use only information that is present in the sources" in call.system
+
+
+def test_first_draft_prompt_is_unchanged_without_revision():
+    llm, _ = run(draft("Fine [S1].", ["S1"]))
+    assert "previous answer" not in llm.calls[0].prompt

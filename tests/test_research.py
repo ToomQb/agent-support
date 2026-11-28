@@ -166,3 +166,31 @@ def test_processed_ticket_excluded_with_real_index(client, embedding):
     issue_ids = [s.source.id for s in result.sources if s.source_type == "issue"]
     assert issue_ids == ["issue:43#0"]
     assert [s.sid for s in result.sources] == ["S1"]
+
+
+# --- sans réécriture (comparaison à l'étape 9) ----------------------------------------------
+
+
+def test_without_rewrite_the_title_is_the_query_and_llm_is_not_called():
+    llm = FakeLLMClient()  # aucune réponse scriptée : un appel lèverait LLMError
+    retriever = FakeRetriever({("Models fill my system drive", "doc"): [doc(1)]})
+    agent = ResearchAgent(llm, retriever, n_docs=4, n_issues=3, rewrite=False)
+
+    result = agent.research(Ticket.from_issue(ISSUE), exclude_issues={42})
+
+    assert llm.calls == []
+    assert result.queries == ("Models fill my system drive",)
+    assert {c[0] for c in retriever.calls} == {"Models fill my system drive"}
+    assert result.usage.input_tokens == 0 and result.usage.latency_s == 0.0
+    assert all(c[3] == (42,) for c in retriever.calls if c[2] == "issue")
+
+
+def test_without_rewrite_empty_title_uses_start_of_body():
+    agent = ResearchAgent(FakeLLMClient(), FakeRetriever({}), rewrite=False)
+    result = agent.research(Ticket(1, "  ", "Where are   models stored? " + "x" * 300))
+    assert result.queries[0].startswith("Where are models stored?")
+    assert len(result.queries[0]) == 150
+
+
+def test_rewrite_is_the_default():
+    assert ResearchAgent(FakeLLMClient(), FakeRetriever({})).rewrite_enabled

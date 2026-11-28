@@ -11,6 +11,8 @@ Choix principaux :
 - Issues : un chunk au plus par issue, pour citer des tickets différents.
 - Le ticket traité est exclu de la recherche (exclude_issues, filtre dans ChromaDB).
 - Aucun seuil : l'agent ne juge jamais si les sources suffisent (étape 7).
+- rewrite=False : pas de réécriture, la requête est le titre (pour mesurer l'apport
+  de la réécriture à l'étape 9). Le comportement par défaut reste la réécriture.
 """
 
 from __future__ import annotations
@@ -29,6 +31,8 @@ from agent_support.retrieval import Source
 # Une issue a jusqu'à 8 chunks : on en demande plus par requête pour garder
 # assez d'issues DIFFÉRENTES après « un chunk par issue ».
 ISSUE_FETCH_FACTOR = 3
+# Sans réécriture et sans titre : début du corps comme requête.
+FALLBACK_QUERY_CHARS = 150
 
 Query = Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=150)]
 
@@ -129,6 +133,12 @@ def number_sources(docs: Sequence[Source], issues: Sequence[Source]) -> tuple[Nu
     return tuple(NumberedSource(f"S{i}", s) for i, s in enumerate([*docs, *issues], 1))
 
 
+def title_query(ticket: Ticket) -> str:
+    """Requête sans réécriture : le titre, ou à défaut le début du corps."""
+    title = " ".join(ticket.title[:MAX_TITLE_CHARS].split())
+    return title or " ".join(ticket.body.split())[:FALLBACK_QUERY_CHARS] or "(empty)"
+
+
 def build_research_prompt(ticket: Ticket) -> tuple[str, str, bool]:
     """Renvoie (prompt système, prompt utilisateur, corps tronqué ?), comme le triage."""
     body, truncated = prepare_body(ticket.body)
@@ -142,7 +152,12 @@ def build_research_prompt(ticket: Ticket) -> tuple[str, str, bool]:
 
 class ResearchAgent:
     def __init__(
-        self, llm: LLMClient, retriever: Searcher, n_docs: int = 4, n_issues: int = 3
+        self,
+        llm: LLMClient,
+        retriever: Searcher,
+        n_docs: int = 4,
+        n_issues: int = 3,
+        rewrite: bool = True,
     ) -> None:
         if n_docs < 0 or n_issues < 0 or n_docs + n_issues == 0:
             raise ValueError(f"quotas invalides : n_docs={n_docs}, n_issues={n_issues}")
@@ -150,6 +165,7 @@ class ResearchAgent:
         self._retriever = retriever
         self.n_docs = n_docs
         self.n_issues = n_issues
+        self.rewrite_enabled = rewrite
 
     def rewrite(self, ticket: Ticket) -> tuple[list[str], LLMUsage, bool]:
         system, prompt, truncated = build_research_prompt(ticket)
@@ -175,6 +191,9 @@ class ResearchAgent:
         return number_sources(docs, issues)
 
     def research(self, ticket: Ticket, exclude_issues: Collection[int] = ()) -> ResearchResult:
-        queries, usage, truncated = self.rewrite(ticket)
+        if self.rewrite_enabled:
+            queries, usage, truncated = self.rewrite(ticket)
+        else:
+            queries, usage, truncated = [title_query(ticket)], LLMUsage(0, 0, 0.0), False
         sources = self.search(queries, exclude_issues)
         return ResearchResult(tuple(queries), sources, usage, truncated)

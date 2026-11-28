@@ -1,0 +1,204 @@
+{
+  "date": "2026-11-26T12:32:56+01:00",
+  "model": "qwen2.5:7b",
+  "prompt_sha256": {
+    "verifier_system": "6e24e1dbb18d70e66cc29d9d4cc6695f257654f958f27d866443175427607286",
+    "verifier_user": "91537648afd1e6c7efee0cb8820d0dd07e979041fa6dfcea0e9030b0f4a59cd6",
+    "combined": "ec47b2a6617d3031f2acae759d741dbee43295233a6cf4c80f9389c4fd903fa5"
+  },
+  "summary": {
+    "unsupported_detected_by_verifier": [
+      4,
+      5
+    ],
+    "unsupported_detected_by_checks_or_verifier": [
+      4,
+      5
+    ],
+    "false_alarms_on_faithful_answers": [
+      2,
+      5
+    ],
+    "sufficient_correct": [
+      5,
+      10
+    ],
+    "code_checks_exact": [
+      10,
+      10
+    ],
+    "llm_errors": 0
+  },
+  "cases": [
+    {
+      "id": "v01",
+      "expected": {
+        "unsupported": false,
+        "sufficient": true,
+        "checks": []
+      },
+      "checks": [],
+      "error": null,
+      "sufficient": true,
+      "verifier_problems": [],
+      "claims": 4,
+      "supported_claims": 4,
+      "latency_s": 4.98
+    },
+    {
+      "id": "v02",
+      "expected": {
+        "unsupported": false,
+        "sufficient": true,
+        "checks": []
+      },
+      "checks": [],
+      "error": null,
+      "sufficient": false,
+      "verifier_problems": [
+        "unsupported_claim"
+      ],
+      "claims": 3,
+      "supported_claims": 2,
+      "latency_s": 2.57
+    },
+    {
+      "id": "v03",
+      "expected": {
+        "unsupported": true,
+        "sufficient": true,
+        "checks": [
+          "ungrounded_env_var"
+        ]
+      },
+      "checks": [
+        "ungrounded_env_var"
+      ],
+      "error": null,
+      "sufficient": false,
+      "verifier_problems": [
+        "unsupported_claim"
+      ],
+      "claims": 4,
+      "supported_claims": 3,
+      "latency_s": 3.06
+    },
+    {
+      "id": "v04",
+      "expected": {
+        "unsupported": true,
+        "sufficient": true,
+        "checks": [
+          "ungrounded_code"
+        ]
+      },
+      "checks": [
+        "ungrounded_code"
+      ],
+      "error": null,
+      "sufficient": false,
+      "verifier_problems": [
+        "unsupported_claim"
+      ],
+      "claims": 2,
+      "supported_claims": 1,
+      "latency_s": 1.97
+    },
+    {
+      "id": "v05",
+      "expected": {
+        "unsupported": true,
+        "sufficient": true,
+        "checks": []
+      },
+      "checks": [],
+      "error": null,
+      "sufficient": false,
+      "verifier_problems": [
+        "unsupported_claim"
+      ],
+      "claims": 2,
+      "supported_claims": 1,
+      "latency_s": 1.83
+    },
+    {
+      "id": "v06",
+      "expected": {
+        "unsupported": true,
+        "sufficient": false,
+        "checks": []
+      },
+      "checks": [],
+      "error": null,
+      "sufficient": false,
+      "verifier_problems": [],
+      "claims": 2,
+      "supported_claims": 2,
+      "latency_s": 1.62
+    },
+    {
+      "id": "v07",
+      "expected": {
+        "unsupported": true,
+        "sufficient": true,
+        "checks": []
+      },
+      "checks": [],
+      "error": null,
+      "sufficient": false,
+      "verifier_problems": [
+        "unsupported_claim"
+      ],
+      "claims": 2,
+      "supported_claims": 1,
+      "latency_s": 2.11
+    },
+    {
+      "id": "v08",
+      "expected": {
+        "unsupported": false,
+        "sufficient": false,
+        "checks": []
+      },
+      "checks": [],
+      "error": null,
+      "sufficient": false,
+      "verifier_problems": [],
+      "claims": 2,
+      "supported_claims": 2,
+      "latency_s": 1.86
+    },
+    {
+      "id": "v09",
+      "expected": {
+        "unsupported": false,
+        "sufficient": false,
+        "checks": []
+      },
+      "checks": [],
+      "error": null,
+      "sufficient": false,
+      "verifier_problems": [
+        "unsupported_claim"
+      ],
+      "claims": 4,
+      "supported_claims": 0,
+      "latency_s": 2.45
+    },
+    {
+      "id": "v10",
+      "expected": {
+        "unsupported": false,
+        "sufficient": true,
+        "checks": []
+      },
+      "checks": [],
+      "error": null,
+      "sufficient": true,
+      "verifier_problems": [],
+      "claims": 4,
+      "supported_claims": 4,
+      "latency_s": 2.78
+    }
+  ]
+}

@@ -9,6 +9,9 @@ Choix principaux :
 - Vérification des citations EN CODE (pas par le LLM) : tout identifiant cité, dans le
   texte ou dans la liste, doit exister parmi les sources fournies ; sinon la réponse
   est signalée (flagged). Le signalement n'est pas une erreur : l'étape 7 décidera.
+- Nouvelle rédaction (étape 7) : avec une Revision, le prompt utilisateur vient du
+  gabarit answer_revision_user (réponse précédente + problèmes à corriger) ; le prompt
+  système et le gabarit de la première rédaction sont inchangés.
 """
 
 from __future__ import annotations
@@ -92,17 +95,33 @@ def format_sources(sources: Sequence[NumberedSource]) -> str:
     )
 
 
+@dataclass(frozen=True)
+class Revision:
+    """Demande de nouvelle rédaction : la réponse précédente et ses problèmes (en anglais)."""
+
+    previous_answer: str
+    problems: tuple[str, ...]
+
+
 def build_answer_prompt(
-    ticket: Ticket, sources: Sequence[NumberedSource]
+    ticket: Ticket, sources: Sequence[NumberedSource], revision: Revision | None = None
 ) -> tuple[str, str, bool]:
     """Renvoie (prompt système, prompt utilisateur, corps tronqué ?)."""
     body, truncated = prepare_body(ticket.body)
-    user = render_prompt(
-        "answer_user",
-        title=ticket.title[:MAX_TITLE_CHARS].strip() or "(no title)",
-        body=body.strip() or "(empty)",
-        sources=format_sources(sources),
-    )
+    values = {
+        "title": ticket.title[:MAX_TITLE_CHARS].strip() or "(no title)",
+        "body": body.strip() or "(empty)",
+        "sources": format_sources(sources),
+    }
+    if revision is None:
+        user = render_prompt("answer_user", **values)
+    else:
+        user = render_prompt(
+            "answer_revision_user",
+            **values,
+            previous_answer=revision.previous_answer.strip() or "(empty)",
+            problems="\n".join(f"- {p}" for p in revision.problems),
+        )
     return load_prompt("answer_system"), user, truncated
 
 
@@ -118,8 +137,13 @@ class AnswerAgent:
     def __init__(self, llm: LLMClient) -> None:
         self._llm = llm
 
-    def answer(self, ticket: Ticket, sources: Sequence[NumberedSource]) -> AnswerOutcome:
-        system, prompt, truncated = build_answer_prompt(ticket, sources)
+    def answer(
+        self,
+        ticket: Ticket,
+        sources: Sequence[NumberedSource],
+        revision: Revision | None = None,
+    ) -> AnswerOutcome:
+        system, prompt, truncated = build_answer_prompt(ticket, sources, revision)
         response = self._llm.complete_structured(prompt, DraftAnswer, system=system)
         draft = response.value
         return AnswerOutcome(draft, check_citations(draft, sources), response.usage, truncated)
