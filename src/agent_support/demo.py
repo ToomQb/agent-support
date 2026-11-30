@@ -1,7 +1,7 @@
 """Logique de la démo Streamlit (app.py), sans Streamlit : testable sans réseau.
 
-- Point d'entrée unique : run_assistant() appelle process_ticket en mode assistant. Un
-  futur graphe LangGraph remplacera cette fonction sans toucher à l'interface.
+- Point d'entrée unique : run_assistant() exécute le graphe LangGraph (graph.py) en mode
+  assistant ; l'interface ne connaît que cette fonction.
 - Indicateur d'étape : chaque agent est entouré d'une fine enveloppe qui signale l'étape
   avant de déléguer l'appel ; ni les agents ni le pipeline ne changent.
 - build_view() transforme un PipelineResult en blocs d'affichage (fonction pure). Les
@@ -20,8 +20,9 @@ from typing import Any
 from agent_support.agents import AnswerAgent, ResearchAgent, Ticket, TriageAgent
 from agent_support.agents.sufficiency import SufficiencyAgent
 from agent_support.agents.verifier import VerifierAgent
+from agent_support.graph import build_graph, run_graph
 from agent_support.llm import DEFAULT_MODEL, LLMClient, OllamaClient, resolve_model
-from agent_support.pipeline import PipelineResult, process_ticket
+from agent_support.pipeline import PipelineResult
 from agent_support.triage_eval import EvalDataError, EvalGuardError, check_paths, load_tickets
 
 # --- textes de l'interface --------------------------------------------------------------------
@@ -200,11 +201,12 @@ class _Notifying:
 
 def run_assistant(ticket: Ticket, agents: Agents, exclude_issues: Collection[int] = (),
                   on_step: Callable[[str], None] | None = None) -> PipelineResult:
-    """La seule fonction appelée par l'interface : process_ticket en mode assistant."""
+    """La seule fonction appelée par l'interface : le graphe, en mode assistant."""
     kwargs = agents.as_kwargs()
-    if on_step is not None:
+    if on_step is not None:  # enveloppes : les nœuds du graphe signalent leur étape
         kwargs = {k: _Notifying(v, on_step) for k, v in kwargs.items()}
-    return process_ticket(ticket, exclude_issues=exclude_issues, mode="assistant", **kwargs)
+    return run_graph(build_graph(**kwargs), ticket, exclude_issues=exclude_issues,
+                     mode="assistant")
 
 
 # --- présentation (fonction pure) ---------------------------------------------------------------

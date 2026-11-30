@@ -33,10 +33,10 @@ from agent_support.agents.prompts import load_prompt
 from agent_support.agents.sufficiency import SufficiencyAgent
 from agent_support.agents.verifier import VerifierAgent
 from agent_support.annotation import AnnotationFileError, load_annotations
+from agent_support.graph import build_graph, run_graph
 from agent_support.ingestion.github import write_json_atomic
 from agent_support.llm import OllamaClient, resolve_model
 from agent_support.llm.ollama_client import DEFAULT_MODEL, DEFAULT_NUM_CTX
-from agent_support.pipeline import process_ticket
 from agent_support.pipeline_eval import (
     PROMPT_NAMES,
     AssistantMetrics,
@@ -268,9 +268,10 @@ def main(argv: list[str] | None = None) -> int:
           f"{'non' if args.no_rewrite else 'oui'}, prompts {hashes['combined'][:8]}, "
           f"mode {args.mode}")
 
+    graph = build_graph(**agents)  # orchestration LangGraph (graph.py), compilée une fois
+
     def process(ticket):  # le ticket traité est exclu de la recherche (règle CLAUDE.md)
-        return process_ticket(ticket, exclude_issues={ticket.number}, mode=args.mode,
-                              **agents)
+        return run_graph(graph, ticket, exclude_issues={ticket.number}, mode=args.mode)
 
     def progress(i: int, total: int, item: PipelineItem) -> None:
         r = item.result

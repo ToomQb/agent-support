@@ -1,4 +1,8 @@
-"""Orchestrateur simple (sans LangGraph) : un ticket -> réponse vérifiée ou escalade.
+"""Pipeline d'un ticket : résultat, étapes partagées, et deux orchestrations.
+
+- process_ticket (point d'entrée) : exécute le graphe LangGraph (agent_support/graph.py).
+- process_ticket_sequential : l'orchestration séquentielle d'origine, conservée comme
+  référence ; les tests vérifient que le graphe donne exactement le même résultat.
 
 Enchaînement : triage -> décision avant rédaction (P0, feature) -> recherche ->
 suffisance des sources (une fois ; non suffisant -> escalade sans rédiger) ->
@@ -13,8 +17,7 @@ seulement pour P0, feature, et une erreur de triage, de recherche ou de rédacti
 gardés comme avis (« unavailable » si leur appel échoue). Le mode « filter » (défaut de
 la fonction) est celui de l'étape 7.
 
-- Agents injectés : les tests passent des faux ; l'étape 8 reprendra ces fonctions
-  dans LangGraph.
+- Agents injectés : les tests passent des faux.
 - Erreurs : LLMError -> « llm_error » ; ChromaError pendant la recherche ->
   « retrieval_error ». Toute autre exception remonte : une erreur de programmation
   ne doit pas devenir une escalade silencieuse.
@@ -160,6 +163,29 @@ def _problems(problems: Collection[Problem]) -> list[dict[str, str]]:
     return [{"reason": p.reason, "detail": p.detail} for p in problems]
 
 
+def check_mode(mode: str) -> None:
+    if mode not in ("filter", "assistant"):
+        raise ValueError(f"mode inconnu : {mode!r}")
+
+
+def record_step(result: PipelineResult, name: str, agent: Any, usage: LLMUsage) -> None:
+    """Ajoute une étape LLM (nom, modèle, tokens, latence) au résultat."""
+    result.steps.append(StepUsage(name, _model(agent), usage.input_tokens,
+                                  usage.output_tokens, usage.latency_s))
+
+
+def finish_result(result: PipelineResult, verdict: Verdict, *, assistant: bool, start: float,
+                  step: str | None = None, exc: Exception | None = None) -> PipelineResult:
+    """Termine le traitement : décision, raison, erreur éventuelle, latence totale."""
+    result.decision, result.reason = verdict.decision, verdict.reason
+    if assistant:  # P0, feature, erreur de triage / recherche / rédaction
+        result.status = "no_draft"
+    if exc is not None:
+        result.error = {"step": step or "", "type": type(exc).__name__, "message": str(exc)}
+    result.total_latency_s = time.perf_counter() - start
+    return result
+
+
 def process_ticket(
     ticket: Ticket,
     *,
@@ -171,25 +197,40 @@ def process_ticket(
     exclude_issues: Collection[int] = (),
     mode: Mode = "filter",
 ) -> PipelineResult:
-    if mode not in ("filter", "assistant"):
-        raise ValueError(f"mode inconnu : {mode!r}")
+    """Point d'entrée : exécute le graphe LangGraph (même résultat que la version séquentielle)."""
+    from agent_support.graph import build_graph, run_graph  # graph importe ce module
+
+    check_mode(mode)
+    graph = build_graph(triage_agent=triage_agent, research_agent=research_agent,
+                        answer_agent=answer_agent, sufficiency_agent=sufficiency_agent,
+                        verifier=verifier)
+    return run_graph(graph, ticket, exclude_issues=exclude_issues, mode=mode)
+
+
+def process_ticket_sequential(
+    ticket: Ticket,
+    *,
+    triage_agent: TriageAgent,
+    research_agent: ResearchAgent,
+    answer_agent: AnswerAgent,
+    sufficiency_agent: SufficiencyAgent,
+    verifier: VerifierAgent,
+    exclude_issues: Collection[int] = (),
+    mode: Mode = "filter",
+) -> PipelineResult:
+    """Orchestration séquentielle d'origine (référence des tests d'équivalence)."""
+    check_mode(mode)
     assistant = mode == "assistant"
     start = time.perf_counter()
     result = PipelineResult(ticket.number, mode=mode)
 
     def record(name: str, agent: Any, usage: LLMUsage) -> None:
-        result.steps.append(StepUsage(name, _model(agent), usage.input_tokens,
-                                      usage.output_tokens, usage.latency_s))
+        record_step(result, name, agent, usage)
 
     def finish(verdict: Verdict, step: str | None = None,
                exc: Exception | None = None) -> PipelineResult:
-        result.decision, result.reason = verdict.decision, verdict.reason
-        if assistant:  # P0, feature, erreur de triage / recherche / rédaction
-            result.status = "no_draft"
-        if exc is not None:
-            result.error = {"step": step or "", "type": type(exc).__name__, "message": str(exc)}
-        result.total_latency_s = time.perf_counter() - start
-        return result
+        return finish_result(result, verdict, assistant=assistant, start=start, step=step,
+                             exc=exc)
 
     # 1. Triage (agent figé : qwen2.5:3b)
     try:

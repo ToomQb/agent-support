@@ -1,7 +1,7 @@
 """Démo Streamlit de l'assistant de support : streamlit run app.py
 
-L'interface n'appelle qu'une fonction, demo.run_assistant (process_ticket en mode
-assistant) ; toute la logique de présentation est dans agent_support/demo.py (testée).
+L'interface n'appelle qu'une fonction, demo.run_assistant (le graphe LangGraph en
+mode assistant) ; toute la logique de présentation est dans agent_support/demo.py (testée).
 Les clients LLM, le retriever et les agents sont créés une seule fois (cache).
 """
 

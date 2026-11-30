@@ -2,7 +2,7 @@
 
 La démo Streamlit (`app.py`) montre l'assistant en **mode assistant** : pour chaque ticket, elle produit un brouillon de réponse sourcé **à relire par un humain**. Aucun filtre LLM ne bloque le brouillon. Les avis du modèle sont affichés à titre indicatif.
 
-L'interface n'appelle qu'une fonction, `agent_support.demo.run_assistant`, c'est-à-dire `process_ticket` en mode assistant. Un futur graphe LangGraph pourra la remplacer sans toucher à l'interface.
+L'interface n'appelle qu'une fonction, `agent_support.demo.run_assistant`. Elle exécute le graphe LangGraph (`src/agent_support/graph.py`, schéma dans [graph.md](graph.md)) en mode assistant. L'indicateur d'étape suit les nœuds du graphe.
 
 ## Prérequis
 
