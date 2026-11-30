@@ -20,6 +20,9 @@ dev = [
     "pytest>=8",
     "ruff>=0.6",
 ]
+demo = [
+    "streamlit>=1.40",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]
