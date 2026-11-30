@@ -1,8 +1,17 @@
 """Orchestrateur simple (sans LangGraph) : un ticket -> réponse vérifiée ou escalade.
 
 Enchaînement : triage -> décision avant rédaction (P0, feature) -> recherche ->
-rédaction -> contrôles en code -> vérification -> décision (au plus une nouvelle
-rédaction). Les règles sont dans agents/escalation.py ; ce module ne fait qu'enchaîner.
+suffisance des sources (une fois ; non suffisant -> escalade sans rédiger) ->
+rédaction -> contrôles en code -> vérification des affirmations (demandes
+d'informations écartées) -> décision (au plus une nouvelle rédaction). Les règles sont
+dans agents/escalation.py ; ce module ne fait qu'enchaîner.
+
+Mode « assistant » (mode="assistant") : aucun filtre LLM ne bloque. Pas de brouillon
+seulement pour P0, feature, et une erreur de triage, de recherche ou de rédaction
+(statut « no_draft »). Sinon une seule rédaction, statut « draft_ready » ou
+« draft_with_warnings » selon les contrôles en code ; suffisance et vérificateur sont
+gardés comme avis (« unavailable » si leur appel échoue). Le mode « filter » (défaut de
+la fonction) est celui de l'étape 7.
 
 - Agents injectés : les tests passent des faux ; l'étape 8 reprendra ces fonctions
   dans LangGraph.
@@ -19,19 +28,28 @@ from __future__ import annotations
 import time
 from collections.abc import Collection
 from dataclasses import asdict, dataclass, field
-from typing import Any
+from typing import Any, Literal
 
 from chromadb.errors import ChromaError
 
 from agent_support.agents.answer import AnswerAgent, Revision
 from agent_support.agents.checks import Problem, run_checks
-from agent_support.agents.escalation import Verdict, after_verification, before_drafting, escalate
+from agent_support.agents.escalation import (
+    Verdict,
+    after_sufficiency,
+    after_verification,
+    assistant_status,
+    before_drafting,
+    escalate,
+)
 from agent_support.agents.research import NumberedSource, ResearchAgent
+from agent_support.agents.sufficiency import SufficiencyAgent
 from agent_support.agents.triage import Ticket, TriageAgent
 from agent_support.agents.verifier import VerifierAgent
 from agent_support.llm import LLMError, LLMUsage
 
 WORD_LIMIT_MARKER = "words, at most"  # message du validateur de DraftAnswer
+Mode = Literal["filter", "assistant"]
 
 
 @dataclass(frozen=True)
@@ -47,10 +65,13 @@ class StepUsage:
 class PipelineResult:
     number: int | None
     decision: str = "escalate"
-    reason: str = ""
+    reason: str = ""  # mode assistant : le statut, ou la raison de « no_draft »
+    mode: str = "filter"
+    status: str | None = None  # mode assistant : no_draft, draft_ready, draft_with_warnings
     triage: dict[str, Any] | None = None  # type, priority, justification
     queries: list[str] = field(default_factory=list)
     sources: list[dict[str, Any]] = field(default_factory=list)
+    sufficiency: dict[str, Any] | None = None  # missing_information, sufficient, raw, reason
     drafts: list[dict[str, Any]] = field(default_factory=list)
     verifications: list[dict[str, Any]] = field(default_factory=list)
     error: dict[str, str] | None = None  # step, type, message
@@ -74,9 +95,12 @@ class PipelineResult:
             "number": self.number,
             "decision": self.decision,
             "reason": self.reason,
+            "mode": self.mode,
+            "status": self.status,
             "triage": self.triage,
             "queries": self.queries,
             "sources": self.sources,
+            "sufficiency": self.sufficiency,
             "drafts": self.drafts,
             "verifications": self.verifications,
             "error": self.error,
@@ -99,8 +123,19 @@ class PipelineResult:
              "problems": [p["reason"] for p in d["problems"]]}
             for d in self.drafts
         ]
+        if self.sufficiency and self.sufficiency.get("unavailable"):
+            data["sufficiency"] = {"unavailable": True, "error_type": "LLMError"}
+        elif self.sufficiency:
+            data["sufficiency"] = {
+                "sufficient": self.sufficiency["sufficient"],
+                "raw_sufficient": self.sufficiency["raw_sufficient"],
+                "missing_information": len(self.sufficiency["missing_information"]),
+            }
         data["verifications"] = [
-            {"attempt": v["attempt"], "sufficient": v["sufficient"],
+            {"attempt": v["attempt"], "unavailable": True, "error_type": "LLMError"}
+            if v.get("unavailable") else
+            {"attempt": v["attempt"], "called": v["called"],
+             "excluded_requests": len(v["excluded_requests"]),
              "claims": len(v["claims"]),
              "supported_claims": sum(c["supported"] for c in v["claims"]),
              "problems": [p["reason"] for p in v["problems"]]}
@@ -131,11 +166,16 @@ def process_ticket(
     triage_agent: TriageAgent,
     research_agent: ResearchAgent,
     answer_agent: AnswerAgent,
+    sufficiency_agent: SufficiencyAgent,
     verifier: VerifierAgent,
     exclude_issues: Collection[int] = (),
+    mode: Mode = "filter",
 ) -> PipelineResult:
+    if mode not in ("filter", "assistant"):
+        raise ValueError(f"mode inconnu : {mode!r}")
+    assistant = mode == "assistant"
     start = time.perf_counter()
-    result = PipelineResult(ticket.number)
+    result = PipelineResult(ticket.number, mode=mode)
 
     def record(name: str, agent: Any, usage: LLMUsage) -> None:
         result.steps.append(StepUsage(name, _model(agent), usage.input_tokens,
@@ -144,6 +184,8 @@ def process_ticket(
     def finish(verdict: Verdict, step: str | None = None,
                exc: Exception | None = None) -> PipelineResult:
         result.decision, result.reason = verdict.decision, verdict.reason
+        if assistant:  # P0, feature, erreur de triage / recherche / rédaction
+            result.status = "no_draft"
         if exc is not None:
             result.error = {"step": step or "", "type": type(exc).__name__, "message": str(exc)}
         result.total_latency_s = time.perf_counter() - start
@@ -177,7 +219,27 @@ def process_ticket(
     result.sources = [_source_dict(s) for s in found.sources]
     sources = found.sources
 
-    # 3. Rédaction, contrôles, vérification ; au plus une nouvelle rédaction
+    # 3. Suffisance des sources (jamais la réponse) ; non suffisant -> escalade sans rédiger
+    try:
+        judged = sufficiency_agent.assess(ticket, sources)
+    except LLMError as exc:
+        if not assistant:
+            return finish(escalate("llm_error"), "sufficiency", exc)
+        result.sufficiency = {"unavailable": True, "error_type": type(exc).__name__,
+                              "message": str(exc)}
+        return _assist(result, ticket, sources, answer_agent, verifier, record, start)
+    record("sufficiency", sufficiency_agent, judged.usage)
+    result.sufficiency = {"missing_information": list(judged.result.missing_information),
+                          "sufficient": judged.sufficient,
+                          "raw_sufficient": judged.raw_sufficient,
+                          "reason": judged.result.reason}
+    if assistant:
+        return _assist(result, ticket, sources, answer_agent, verifier, record, start)
+    verdict = after_sufficiency(judged.sufficient)
+    if verdict is not None:
+        return finish(verdict)
+
+    # 4. Rédaction, contrôles, vérification ; au plus une nouvelle rédaction
     revision: Revision | None = None
     attempt = 1
     while True:
@@ -194,17 +256,62 @@ def process_ticket(
             verified = verifier.verify(ticket, sources, drafted.draft)
         except LLMError as exc:
             return finish(escalate("llm_error"), f"verify_{attempt}", exc)
-        record(f"verify_{attempt}", verifier, verified.usage)
+        if verified.called:
+            record(f"verify_{attempt}", verifier, verified.usage)
         result.verifications.append({
-            "attempt": attempt, "sufficient": verified.sufficient,
+            "attempt": attempt, "called": verified.called,
+            "excluded_requests": list(verified.excluded),
             "reason": verified.result.reason,
             "claims": [c.model_dump() for c in verified.result.claims],
             "problems": _problems(verified.problems),
         })
 
         problems = [*checks, *verified.problems]
-        next_step = after_verification(problems, verified.sufficient, attempt)
+        next_step = after_verification(problems, attempt)
         if next_step != "revise":
             return finish(next_step)
         revision = Revision(drafted.draft.answer, tuple(p.describe() for p in problems))
         attempt += 1
+
+
+def _assist(
+    result: PipelineResult,
+    ticket: Ticket,
+    sources: tuple[NumberedSource, ...],
+    answer_agent: AnswerAgent,
+    verifier: VerifierAgent,
+    record: Any,
+    start: float,
+) -> PipelineResult:
+    """Mode assistant après la suffisance : une rédaction, contrôles, avis du vérificateur."""
+    result.decision = "escalate"  # tout brouillon passe par un humain
+    try:
+        drafted = answer_agent.answer(ticket, sources)
+    except LLMError as exc:
+        result.reason, result.status = "llm_error", "no_draft"
+        result.error = {"step": "draft_1", "type": type(exc).__name__, "message": str(exc)}
+        result.total_latency_s = time.perf_counter() - start
+        return result
+    record("draft_1", answer_agent, drafted.usage)
+    checks = run_checks(drafted.draft, sources, ticket)
+    result.drafts.append({"attempt": 1, "answer": drafted.draft.answer,
+                          "cited_source_ids": list(drafted.draft.cited_source_ids),
+                          "problems": _problems(checks)})
+    try:
+        verified = verifier.verify(ticket, sources, drafted.draft)
+    except LLMError as exc:  # avis indisponible : le brouillon reste
+        result.verifications.append({"attempt": 1, "unavailable": True,
+                                     "error_type": type(exc).__name__, "message": str(exc)})
+    else:
+        if verified.called:
+            record("verify_1", verifier, verified.usage)
+        result.verifications.append({
+            "attempt": 1, "called": verified.called,
+            "excluded_requests": list(verified.excluded),
+            "reason": verified.result.reason,
+            "claims": [c.model_dump() for c in verified.result.claims],
+            "problems": _problems(verified.problems),
+        })
+    result.status = result.reason = assistant_status(checks)
+    result.total_latency_s = time.perf_counter() - start
+    return result

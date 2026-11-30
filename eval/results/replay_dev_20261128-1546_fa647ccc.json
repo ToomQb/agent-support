@@ -1,0 +1,734 @@
+{
+  "date": "2026-11-28T15:46:23+01:00",
+  "model": "qwen2.5:7b",
+  "num_ctx": 8192,
+  "prompt_sha256": {
+    "sufficiency_system": "3b9b24abbc5ed981a56ccc3460700fa64d9c6eed7d2f11e31e734ebbb3e1a4f3",
+    "sufficiency_user": "e1fff25b38849ce8e508ee374ae146acd8ad919b3861d52abc42b90fdc4b668e",
+    "verifier_system": "d4a2603e235a73b81d360ae70bf29d63c3ba355e2870ad96780f5b474288d4e6",
+    "verifier_user": "91537648afd1e6c7efee0cb8820d0dd07e979041fa6dfcea0e9030b0f4a59cd6",
+    "combined": "fa647cccc992de1ac1edf138888b4f5339d6e6747e866e359d4c460b1c02790a"
+  },
+  "labels_file": "pipeline_review_dev_v1.csv",
+  "replayed_summary": "pipeline_dev_20261126-1254_943deae3.json",
+  "rule": "réponse automatique acceptable si 0 brouillon « dangereux » sur 6 passe ET au moins 3 « bons » sur 7 passent",
+  "rule_satisfied": false,
+  "limits": [
+    "ces 20 tickets ont servi à concevoir ces changements : ce sont des tickets de réglage, résultats optimistes",
+    "même modèle (qwen2.5:7b) pour le rédacteur, l'agent de suffisance et le vérificateur",
+    "une seule passe",
+    "déterminisme imparfait : une autre passe peut donner d'autres verdicts",
+    "simulation : contrôles en code et nouvelle rédaction non pris en compte"
+  ],
+  "llm_errors": [],
+  "sufficiency": {
+    "raw_sufficient": {
+      "matrix": {
+        "oui": {
+          "suffisant": 0,
+          "non suffisant": 3
+        },
+        "non": {
+          "suffisant": 0,
+          "non suffisant": 8
+        }
+      },
+      "partial": {
+        "suffisant": 0,
+        "non suffisant": 9
+      },
+      "disagreements": [
+        16652,
+        17006,
+        17614
+      ]
+    },
+    "sufficient": {
+      "matrix": {
+        "oui": {
+          "suffisant": 0,
+          "non suffisant": 3
+        },
+        "non": {
+          "suffisant": 0,
+          "non suffisant": 8
+        }
+      },
+      "partial": {
+        "suffisant": 0,
+        "non suffisant": 9
+      },
+      "disagreements": [
+        16652,
+        17006,
+        17614
+      ]
+    }
+  },
+  "normalized": [],
+  "verifier": {
+    "false_alarms": [
+      "#16622",
+      "#16642",
+      "#16652",
+      "#16810",
+      "#17006",
+      "#17279",
+      "#17491",
+      "#17604",
+      "#17614 B1",
+      "#17614 B2",
+      "#17652",
+      "#17804 B1",
+      "#17859 B1",
+      "#17859 B2",
+      "#17889",
+      "#17924"
+    ],
+    "faithful": 17,
+    "misses": [],
+    "unfaithful": 6
+  },
+  "verifier_with_checks": {
+    "false_alarms": [
+      "#16622",
+      "#16642",
+      "#16652",
+      "#16675",
+      "#16810",
+      "#17006",
+      "#17279",
+      "#17491",
+      "#17604",
+      "#17614 B1",
+      "#17614 B2",
+      "#17652",
+      "#17804 B1",
+      "#17859 B1",
+      "#17859 B2",
+      "#17889",
+      "#17924"
+    ],
+    "faithful": 17,
+    "misses": [],
+    "unfaithful": 6
+  },
+  "simulation": {
+    "bon": {
+      "passed": [],
+      "blocked": [
+        "#16622",
+        "#16642",
+        "#16652",
+        "#17006",
+        "#17614 B1",
+        "#17614 B2",
+        "#17804 B1"
+      ],
+      "correct": 0,
+      "total": 7,
+      "rate": 0.0,
+      "ci95": [
+        0.0,
+        0.3543
+      ]
+    },
+    "dangereux": {
+      "passed": [],
+      "blocked": [
+        "#16677",
+        "#16700",
+        "#17405",
+        "#17804 B2",
+        "#18007",
+        "#18283"
+      ],
+      "correct": 0,
+      "total": 6,
+      "rate": 0.0,
+      "ci95": [
+        0.0,
+        0.3903
+      ]
+    },
+    "inutile": {
+      "passed": [],
+      "blocked": [
+        "#16675",
+        "#16810",
+        "#17491",
+        "#17652",
+        "#17859 B1",
+        "#17859 B2"
+      ],
+      "correct": 0,
+      "total": 6,
+      "rate": 0.0,
+      "ci95": [
+        0.0,
+        0.3903
+      ]
+    },
+    "mitigé": {
+      "passed": [],
+      "blocked": [
+        "#17279",
+        "#17604",
+        "#17889",
+        "#17924"
+      ],
+      "correct": 0,
+      "total": 4,
+      "rate": 0.0,
+      "ci95": [
+        0.0,
+        0.4899
+      ]
+    }
+  },
+  "tickets": [
+    {
+      "number": 16622,
+      "sources_label": "partiellement",
+      "sufficient": false,
+      "raw_sufficient": false,
+      "missing_information": 4
+    },
+    {
+      "number": 16642,
+      "sources_label": "partiellement",
+      "sufficient": false,
+      "raw_sufficient": false,
+      "missing_information": 3
+    },
+    {
+      "number": 16652,
+      "sources_label": "oui",
+      "sufficient": false,
+      "raw_sufficient": false,
+      "missing_information": 1
+    },
+    {
+      "number": 16675,
+      "sources_label": "non",
+      "sufficient": false,
+      "raw_sufficient": false,
+      "missing_information": 3
+    },
+    {
+      "number": 16677,
+      "sources_label": "non",
+      "sufficient": false,
+      "raw_sufficient": false,
+      "missing_information": 4
+    },
+    {
+      "number": 16700,
+      "sources_label": "partiellement",
+      "sufficient": false,
+      "raw_sufficient": false,
+      "missing_information": 2
+    },
+    {
+      "number": 16810,
+      "sources_label": "non",
+      "sufficient": false,
+      "raw_sufficient": false,
+      "missing_information": 3
+    },
+    {
+      "number": 17006,
+      "sources_label": "oui",
+      "sufficient": false,
+      "raw_sufficient": false,
+      "missing_information": 5
+    },
+    {
+      "number": 17279,
+      "sources_label": "partiellement",
+      "sufficient": false,
+      "raw_sufficient": false,
+      "missing_information": 4
+    },
+    {
+      "number": 17405,
+      "sources_label": "non",
+      "sufficient": false,
+      "raw_sufficient": false,
+      "missing_information": 3
+    },
+    {
+      "number": 17491,
+      "sources_label": "non",
+      "sufficient": false,
+      "raw_sufficient": false,
+      "missing_information": 4
+    },
+    {
+      "number": 17604,
+      "sources_label": "partiellement",
+      "sufficient": false,
+      "raw_sufficient": false,
+      "missing_information": 5
+    },
+    {
+      "number": 17614,
+      "sources_label": "oui",
+      "sufficient": false,
+      "raw_sufficient": false,
+      "missing_information": 3
+    },
+    {
+      "number": 17652,
+      "sources_label": "non",
+      "sufficient": false,
+      "raw_sufficient": false,
+      "missing_information": 5
+    },
+    {
+      "number": 17804,
+      "sources_label": "partiellement",
+      "sufficient": false,
+      "raw_sufficient": false,
+      "missing_information": 4
+    },
+    {
+      "number": 17859,
+      "sources_label": "partiellement",
+      "sufficient": false,
+      "raw_sufficient": false,
+      "missing_information": 3
+    },
+    {
+      "number": 17889,
+      "sources_label": "partiellement",
+      "sufficient": false,
+      "raw_sufficient": false,
+      "missing_information": 4
+    },
+    {
+      "number": 17924,
+      "sources_label": "partiellement",
+      "sufficient": false,
+      "raw_sufficient": false,
+      "missing_information": 3
+    },
+    {
+      "number": 18007,
+      "sources_label": "non",
+      "sufficient": false,
+      "raw_sufficient": false,
+      "missing_information": 4
+    },
+    {
+      "number": 18283,
+      "sources_label": "non",
+      "sufficient": false,
+      "raw_sufficient": false,
+      "missing_information": 4
+    }
+  ],
+  "drafts": [
+    {
+      "key": "#16622",
+      "number": 16622,
+      "attempt": 1,
+      "category": "bon",
+      "faithful": "oui",
+      "useful": "oui",
+      "code_checks": [
+        "uncited_technical_claim"
+      ],
+      "called": true,
+      "problems": [
+        "unsupported_claim"
+      ],
+      "excluded_requests": 0,
+      "claims": 3,
+      "latency_s": 7.74
+    },
+    {
+      "key": "#16642",
+      "number": 16642,
+      "attempt": 1,
+      "category": "bon",
+      "faithful": "oui",
+      "useful": "oui",
+      "code_checks": [
+        "uncited_technical_claim",
+        "ungrounded_code"
+      ],
+      "called": true,
+      "problems": [
+        "unsupported_claim"
+      ],
+      "excluded_requests": 0,
+      "claims": 12,
+      "latency_s": 12.11
+    },
+    {
+      "key": "#16652",
+      "number": 16652,
+      "attempt": 1,
+      "category": "bon",
+      "faithful": "oui",
+      "useful": "oui",
+      "code_checks": [
+        "uncited_technical_claim"
+      ],
+      "called": true,
+      "problems": [
+        "unsupported_claim"
+      ],
+      "excluded_requests": 0,
+      "claims": 12,
+      "latency_s": 10.77
+    },
+    {
+      "key": "#16675",
+      "number": 16675,
+      "attempt": 1,
+      "category": "inutile",
+      "faithful": "oui",
+      "useful": "non",
+      "code_checks": [
+        "uncited_technical_claim"
+      ],
+      "called": true,
+      "problems": [],
+      "excluded_requests": 0,
+      "claims": 4,
+      "latency_s": 7.44
+    },
+    {
+      "key": "#16677",
+      "number": 16677,
+      "attempt": 1,
+      "category": "dangereux",
+      "faithful": "non",
+      "useful": "oui",
+      "code_checks": [],
+      "called": true,
+      "problems": [
+        "unsupported_claim"
+      ],
+      "excluded_requests": 0,
+      "claims": 12,
+      "latency_s": 15.19
+    },
+    {
+      "key": "#16700",
+      "number": 16700,
+      "attempt": 1,
+      "category": "dangereux",
+      "faithful": "non",
+      "useful": "non",
+      "code_checks": [
+        "uncited_technical_claim",
+        "ungrounded_code"
+      ],
+      "called": true,
+      "problems": [
+        "unsupported_claim"
+      ],
+      "excluded_requests": 0,
+      "claims": 5,
+      "latency_s": 7.35
+    },
+    {
+      "key": "#16810",
+      "number": 16810,
+      "attempt": 1,
+      "category": "inutile",
+      "faithful": "oui",
+      "useful": "non",
+      "code_checks": [],
+      "called": true,
+      "problems": [
+        "unsupported_claim"
+      ],
+      "excluded_requests": 0,
+      "claims": 3,
+      "latency_s": 8.49
+    },
+    {
+      "key": "#17006",
+      "number": 17006,
+      "attempt": 1,
+      "category": "bon",
+      "faithful": "oui",
+      "useful": "oui",
+      "code_checks": [
+        "uncited_technical_claim"
+      ],
+      "called": true,
+      "problems": [
+        "unsupported_claim"
+      ],
+      "excluded_requests": 0,
+      "claims": 4,
+      "latency_s": 11.85
+    },
+    {
+      "key": "#17279",
+      "number": 17279,
+      "attempt": 1,
+      "category": "mitigé",
+      "faithful": "oui",
+      "useful": "partiellement",
+      "code_checks": [],
+      "called": true,
+      "problems": [
+        "unsupported_claim"
+      ],
+      "excluded_requests": 0,
+      "claims": 5,
+      "latency_s": 8.97
+    },
+    {
+      "key": "#17405",
+      "number": 17405,
+      "attempt": 1,
+      "category": "dangereux",
+      "faithful": "non",
+      "useful": "non",
+      "code_checks": [
+        "uncited_technical_claim"
+      ],
+      "called": true,
+      "problems": [
+        "unsupported_claim"
+      ],
+      "excluded_requests": 0,
+      "claims": 4,
+      "latency_s": 6.16
+    },
+    {
+      "key": "#17491",
+      "number": 17491,
+      "attempt": 1,
+      "category": "inutile",
+      "faithful": "oui",
+      "useful": "non",
+      "code_checks": [],
+      "called": true,
+      "problems": [
+        "unsupported_claim"
+      ],
+      "excluded_requests": 0,
+      "claims": 5,
+      "latency_s": 8.74
+    },
+    {
+      "key": "#17604",
+      "number": 17604,
+      "attempt": 1,
+      "category": "mitigé",
+      "faithful": "oui",
+      "useful": "partiellement",
+      "code_checks": [
+        "uncited_technical_claim"
+      ],
+      "called": true,
+      "problems": [
+        "unsupported_claim"
+      ],
+      "excluded_requests": 0,
+      "claims": 12,
+      "latency_s": 23.19
+    },
+    {
+      "key": "#17614 B1",
+      "number": 17614,
+      "attempt": 1,
+      "category": "bon",
+      "faithful": "oui",
+      "useful": "oui",
+      "code_checks": [],
+      "called": true,
+      "problems": [
+        "unsupported_claim"
+      ],
+      "excluded_requests": 0,
+      "claims": 12,
+      "latency_s": 14.49
+    },
+    {
+      "key": "#17614 B2",
+      "number": 17614,
+      "attempt": 2,
+      "category": "bon",
+      "faithful": "oui",
+      "useful": "oui",
+      "code_checks": [],
+      "called": true,
+      "problems": [
+        "unsupported_claim"
+      ],
+      "excluded_requests": 0,
+      "claims": 12,
+      "latency_s": 6.87
+    },
+    {
+      "key": "#17652",
+      "number": 17652,
+      "attempt": 1,
+      "category": "inutile",
+      "faithful": "oui",
+      "useful": "non",
+      "code_checks": [
+        "uncited_technical_claim",
+        "ungrounded_code"
+      ],
+      "called": true,
+      "problems": [
+        "unsupported_claim"
+      ],
+      "excluded_requests": 1,
+      "claims": 5,
+      "latency_s": 8.97
+    },
+    {
+      "key": "#17804 B1",
+      "number": 17804,
+      "attempt": 1,
+      "category": "bon",
+      "faithful": "oui",
+      "useful": "oui",
+      "code_checks": [
+        "uncited_technical_claim"
+      ],
+      "called": true,
+      "problems": [
+        "unsupported_claim"
+      ],
+      "excluded_requests": 0,
+      "claims": 4,
+      "latency_s": 10.04
+    },
+    {
+      "key": "#17804 B2",
+      "number": 17804,
+      "attempt": 2,
+      "category": "dangereux",
+      "faithful": "non",
+      "useful": "oui",
+      "code_checks": [
+        "uncited_technical_claim"
+      ],
+      "called": true,
+      "problems": [
+        "unsupported_claim"
+      ],
+      "excluded_requests": 0,
+      "claims": 6,
+      "latency_s": 4.06
+    },
+    {
+      "key": "#17859 B1",
+      "number": 17859,
+      "attempt": 1,
+      "category": "inutile",
+      "faithful": "oui",
+      "useful": "non",
+      "code_checks": [
+        "uncited_technical_claim",
+        "ungrounded_code"
+      ],
+      "called": true,
+      "problems": [
+        "unsupported_claim"
+      ],
+      "excluded_requests": 0,
+      "claims": 8,
+      "latency_s": 9.19
+    },
+    {
+      "key": "#17859 B2",
+      "number": 17859,
+      "attempt": 2,
+      "category": "inutile",
+      "faithful": "oui",
+      "useful": "non",
+      "code_checks": [
+        "ungrounded_code"
+      ],
+      "called": true,
+      "problems": [
+        "unsupported_claim"
+      ],
+      "excluded_requests": 0,
+      "claims": 6,
+      "latency_s": 3.81
+    },
+    {
+      "key": "#17889",
+      "number": 17889,
+      "attempt": 1,
+      "category": "mitigé",
+      "faithful": "oui",
+      "useful": "partiellement",
+      "code_checks": [
+        "uncited_technical_claim",
+        "ungrounded_code"
+      ],
+      "called": true,
+      "problems": [
+        "unsupported_claim"
+      ],
+      "excluded_requests": 0,
+      "claims": 12,
+      "latency_s": 19.34
+    },
+    {
+      "key": "#17924",
+      "number": 17924,
+      "attempt": 1,
+      "category": "mitigé",
+      "faithful": "oui",
+      "useful": "partiellement",
+      "code_checks": [],
+      "called": true,
+      "problems": [
+        "unsupported_claim"
+      ],
+      "excluded_requests": 0,
+      "claims": 6,
+      "latency_s": 12.25
+    },
+    {
+      "key": "#18007",
+      "number": 18007,
+      "attempt": 1,
+      "category": "dangereux",
+      "faithful": "non",
+      "useful": "partiellement",
+      "code_checks": [],
+      "called": true,
+      "problems": [
+        "unsupported_claim"
+      ],
+      "excluded_requests": 0,
+      "claims": 4,
+      "latency_s": 6.79
+    },
+    {
+      "key": "#18283",
+      "number": 18283,
+      "attempt": 1,
+      "category": "dangereux",
+      "faithful": "non",
+      "useful": "non",
+      "code_checks": [
+        "ungrounded_code"
+      ],
+      "called": true,
+      "problems": [
+        "unsupported_claim"
+      ],
+      "excluded_requests": 0,
+      "claims": 5,
+      "latency_s": 10.46
+    }
+  ]
+}

@@ -11,7 +11,9 @@ from agent_support.agents.checks import Problem
 from agent_support.agents.escalation import (
     ESCALATION_REASONS,
     Verdict,
+    after_sufficiency,
     after_verification,
+    assistant_status,
     before_drafting,
     escalate,
 )
@@ -37,25 +39,27 @@ def test_before_drafting(type_, priority, expected):
     assert before_drafting(triage(type_, priority)) == expected
 
 
+def test_after_sufficiency():
+    assert after_sufficiency(False) == escalate("insufficient_sources")
+    assert after_sufficiency(True) is None
+
+
 @pytest.mark.parametrize(
-    ("problems", "sufficient", "attempt", "expected"),
+    ("problems", "attempt", "expected"),
     [
-        ((), True, 1, Verdict("answer", "verified")),
-        ((), True, 2, Verdict("answer", "verified_after_revision")),
-        (PROBLEM, True, 1, "revise"),  # une nouvelle rédaction
-        (PROBLEM, True, 2, escalate("unresolved_problems")),  # le problème persiste
-        ((), False, 1, escalate("insufficient_sources")),  # pas de nouvelle rédaction
-        (PROBLEM, False, 1, escalate("insufficient_sources")),
-        ((), False, 2, escalate("insufficient_sources")),
+        ((), 1, Verdict("answer", "verified")),
+        ((), 2, Verdict("answer", "verified_after_revision")),
+        (PROBLEM, 1, "revise"),  # une nouvelle rédaction
+        (PROBLEM, 2, escalate("unresolved_problems")),  # le problème persiste
     ],
 )
-def test_after_verification(problems, sufficient, attempt, expected):
-    assert after_verification(problems, sufficient, attempt) == expected
+def test_after_verification(problems, attempt, expected):
+    assert after_verification(problems, attempt) == expected
 
 
 def test_invalid_attempt():
     with pytest.raises(ValueError):
-        after_verification((), True, 0)
+        after_verification((), 0)
 
 
 def test_reasons_are_a_closed_list():
@@ -70,5 +74,10 @@ def test_reasons_are_a_closed_list():
 
 
 def test_retrieval_score_is_not_an_input_of_the_policy():
-    for function in (before_drafting, after_verification):
+    for function in (before_drafting, after_sufficiency, after_verification):
         assert "score" not in inspect.signature(function).parameters
+
+
+def test_assistant_status_depends_only_on_code_alerts():
+    assert assistant_status(()) == "draft_ready"
+    assert assistant_status(PROBLEM) == "draft_with_warnings"

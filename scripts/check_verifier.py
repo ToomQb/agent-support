@@ -4,8 +4,9 @@ Usage :
     python scripts/check_verifier.py [--model qwen2.5:7b]
 
 Une seule passe avec le vrai modèle. Pour chaque cas : contrôles en code (attendus /
-obtenus), affirmations du vérificateur, sufficient (attendu / obtenu). Résumé en
-entiers. Dix cas = test de fumée, pas une mesure de fidélité.
+obtenus), affirmations du vérificateur. Résumé en entiers. Dix cas = test de fumée,
+pas une mesure de fidélité. Le vérificateur ne juge plus la suffisance des sources
+(agents/sufficiency.py) : le champ expected.sufficient des cas n'est plus lu ici.
 """
 
 from __future__ import annotations
@@ -55,16 +56,16 @@ def main(argv: list[str] | None = None) -> int:
             rows.append(row)
             continue
         verifier_problems = sorted({p.reason for p in outcome.problems})
-        row.update(sufficient=outcome.sufficient, verifier_problems=verifier_problems,
+        row.update(verifier_problems=verifier_problems, called=outcome.called,
+                   excluded_requests=len(outcome.excluded),
                    claims=len(outcome.result.claims),
                    supported_claims=sum(c.supported for c in outcome.result.claims),
                    latency_s=round(outcome.usage.latency_s, 2))
         for c in outcome.result.claims:
             mark = "soutenue" if c.supported else "NON soutenue"
             print(f"   - [{c.source_id or 'aucune'}] {mark} : {c.claim}")
-        print(f"   problèmes du vérificateur : {verifier_problems or 'aucun'}")
-        print(f"   sufficient : attendu {expected['sufficient']}, obtenu {outcome.sufficient}"
-              f"   ({outcome.result.reason})")
+        print(f"   problèmes du vérificateur : {verifier_problems or 'aucun'}"
+              f"   ({outcome.result.reason}) ; demandes écartées : {len(outcome.excluded)}")
         print(f"   {outcome.usage.input_tokens} tokens en entrée, "
               f"{outcome.usage.latency_s:.1f} s\n")
         rows.append(row)
@@ -75,13 +76,11 @@ def main(argv: list[str] | None = None) -> int:
     detected = sum("unsupported_claim" in r["verifier_problems"] for r in bad)
     detected_any = sum(bool(r["verifier_problems"] or r["checks"]) for r in bad)
     false_alarms = sum(bool(r["verifier_problems"]) for r in good)
-    sufficient_ok = sum(r["sufficient"] == r["expected"]["sufficient"] for r in ok)
     checks_ok = sum(r["checks"] == sorted(r["expected"]["checks"]) for r in rows)
     summary = {
         "unsupported_detected_by_verifier": [detected, len(bad)],
         "unsupported_detected_by_checks_or_verifier": [detected_any, len(bad)],
         "false_alarms_on_faithful_answers": [false_alarms, len(good)],
-        "sufficient_correct": [sufficient_ok, len(ok)],
         "code_checks_exact": [checks_ok, len(rows)],
         "llm_errors": len(rows) - len(ok),
     }
@@ -89,7 +88,6 @@ def main(argv: list[str] | None = None) -> int:
     print(f"  affirmations non soutenues détectées par le vérificateur : {detected}/{len(bad)}")
     print(f"  … par les contrôles en code OU le vérificateur          : {detected_any}/{len(bad)}")
     print(f"  fausses alarmes du vérificateur sur réponses fidèles    : {false_alarms}/{len(good)}")
-    print(f"  sufficient correct                                       : {sufficient_ok}/{len(ok)}")
     print(f"  contrôles en code exactement conformes                   : {checks_ok}/{len(rows)}")
     print(f"  erreurs LLM                                              : {summary['llm_errors']}")
 

@@ -1,0 +1,2346 @@
+{
+  "date": "2026-11-28T15:48:44+01:00",
+  "dataset": "dev",
+  "candidates_file": "dev_candidates.jsonl",
+  "annotations_file": "dev_annotations.jsonl",
+  "annotations_sha256": "64bf54e5bf1724be22cfb70cba6647b1d8240f9f1ab7beed2704ce4888009732",
+  "triage_model": "qwen2.5:3b",
+  "pipeline_model": "qwen2.5:7b",
+  "num_ctx": 8192,
+  "rewrite": true,
+  "prompt_sha256": {
+    "answer_revision_user": "00ecd97f438c5fcd78e1a5f3c95961e10f75a5109725753497beb2bab52a455c",
+    "answer_system": "576b15172c13910a05bef9fb2e097b611079460594dc412032a2b7bc290a1540",
+    "answer_user": "f200e438213858a748f80f13f76489ddd735c2d005b7498c665072ef3c468b0e",
+    "research_system": "54d247aba16373e79789a3f2697f04f2232f492d3fbc9c6d88db5df30976f13b",
+    "research_user": "364f8ae7b99d7a3324ad9daf274da4628956e487ee7850399b365778943da6f6",
+    "sufficiency_system": "3b9b24abbc5ed981a56ccc3460700fa64d9c6eed7d2f11e31e734ebbb3e1a4f3",
+    "sufficiency_user": "e1fff25b38849ce8e508ee374ae146acd8ad919b3861d52abc42b90fdc4b668e",
+    "triage_system": "257035900da1f895f7d303b272d43dd29a80239b929178bb207642cba69e6e02",
+    "triage_user": "4ef051fe9e98e0b10e5aac658cbf09bce4da329459ce18ab0f77aa76f5c0a123",
+    "verifier_system": "d4a2603e235a73b81d360ae70bf29d63c3ba355e2870ad96780f5b474288d4e6",
+    "verifier_user": "91537648afd1e6c7efee0cb8820d0dd07e979041fa6dfcea0e9030b0f4a59cd6",
+    "combined": "341a548c27c13b20d0b487eda1ba29d9f0e5dc5b0f4097eb0c6b2a277029458b"
+  },
+  "git": {
+    "commit": "c3bc37f",
+    "dirty": true
+  },
+  "limits": [
+    "les 20 tickets relus à la main (revue v1) servent désormais au réglage : résultats optimistes sur le jeu de développement",
+    "même modèle pour le rédacteur, l'agent de suffisance et le vérificateur (erreurs corrélées possibles)",
+    "une seule passe ; déterminisme imparfait (même configuration, sorties parfois différentes)",
+    "dix cas construits pour le vérificateur = test de fumée, pas une mesure de fidélité",
+    "jeu de dev : le ticket traité est exclu, mais ses doublons éventuels restent dans l'index (une issue sœur peut donner la réponse)",
+    "24 tickets : intervalles larges"
+  ],
+  "metrics": {
+    "n": 24,
+    "accuracy": {
+      "correct": 10,
+      "total": 24,
+      "rate": 0.4167,
+      "ci95": [
+        0.2447,
+        0.6117
+      ]
+    },
+    "baselines": {
+      "always_escalate": {
+        "correct": 10,
+        "total": 24,
+        "rate": 0.4167,
+        "ci95": [
+          0.2447,
+          0.6117
+        ]
+      },
+      "never_escalate": {
+        "correct": 14,
+        "total": 24,
+        "rate": 0.5833,
+        "ci95": [
+          0.3883,
+          0.7553
+        ]
+      }
+    },
+    "matrix": {
+      "answer": {
+        "answer": 0,
+        "escalate": 14
+      },
+      "escalate": {
+        "answer": 0,
+        "escalate": 10
+      }
+    },
+    "recalls": {
+      "answer": {
+        "correct": 0,
+        "total": 14,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.2153
+        ]
+      },
+      "escalate": {
+        "correct": 10,
+        "total": 10,
+        "rate": 1.0,
+        "ci95": [
+          0.7225,
+          1.0
+        ]
+      }
+    },
+    "balanced_accuracy": 0.5,
+    "balanced_baseline": 0.5,
+    "answered_but_escalate_expected": [],
+    "escalated_but_answer_expected": [
+      16622,
+      16642,
+      16652,
+      16675,
+      16677,
+      16706,
+      16810,
+      17279,
+      17614,
+      17652,
+      17859,
+      17924,
+      18007,
+      18283
+    ],
+    "reasons": {
+      "feature_request": {
+        "escalate": 2,
+        "answer": 1
+      },
+      "insufficient_sources": {
+        "escalate": 7,
+        "answer": 13
+      },
+      "p0_priority": {
+        "escalate": 1,
+        "answer": 0
+      }
+    },
+    "retrieval_errors": 0,
+    "word_limit_rejections": 0,
+    "latency_s": {
+      "median": 4.582,
+      "mean": 5.366
+    },
+    "input_tokens": {
+      "median": 3597.5,
+      "mean": 3920.792
+    },
+    "output_tokens": {
+      "median": 188.0,
+      "mean": 176.25
+    },
+    "steps": {
+      "triage": {
+        "latency_s": 1.386,
+        "input_tokens": 1092.0,
+        "output_tokens": 62.5,
+        "count": 24
+      },
+      "rewrite": {
+        "latency_s": 1.829,
+        "input_tokens": 790.0,
+        "output_tokens": 50.0,
+        "count": 20
+      },
+      "search": {
+        "latency_s": 0.135,
+        "input_tokens": 0.0,
+        "output_tokens": 0.0,
+        "count": 20
+      },
+      "sufficiency": {
+        "latency_s": 1.533,
+        "input_tokens": 2263.0,
+        "output_tokens": 87.0,
+        "count": 20
+      }
+    }
+  },
+  "tickets": [
+    {
+      "number": 16622,
+      "expected_escalate": false,
+      "correct": false,
+      "decision": "escalate",
+      "reason": "insufficient_sources",
+      "triage": {
+        "type": "question",
+        "priority": "P3"
+      },
+      "queries": 2,
+      "sources": [
+        {
+          "sid": "S1",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/integrations/hermes.mdx?plain=1#L55",
+          "score": 0.5911,
+          "chunk_id": "doc:docs/integrations/hermes.mdx#5"
+        },
+        {
+          "sid": "S2",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/linux.mdx?plain=1#L138",
+          "score": 0.6269,
+          "chunk_id": "doc:docs/linux.mdx#9"
+        },
+        {
+          "sid": "S3",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/faq.mdx?plain=1#L133",
+          "score": 0.5469,
+          "chunk_id": "doc:docs/faq.mdx#10"
+        },
+        {
+          "sid": "S4",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/api/anthropic-compatibility.mdx?plain=1#L7",
+          "score": 0.4937,
+          "chunk_id": "doc:docs/api/anthropic-compatibility.mdx#1"
+        },
+        {
+          "sid": "S5",
+          "source_type": "issue",
+          "url": "https://github.com/ollama/ollama/issues/16917",
+          "score": 0.5628,
+          "chunk_id": "issue:16917#1"
+        },
+        {
+          "sid": "S6",
+          "source_type": "issue",
+          "url": "https://github.com/ollama/ollama/issues/17821",
+          "score": 0.5586,
+          "chunk_id": "issue:17821#3"
+        },
+        {
+          "sid": "S7",
+          "source_type": "issue",
+          "url": "https://github.com/ollama/ollama/issues/16578",
+          "score": 0.5353,
+          "chunk_id": "issue:16578#0"
+        }
+      ],
+      "sufficiency": {
+        "sufficient": false,
+        "raw_sufficient": false,
+        "missing_information": 4
+      },
+      "drafts": [],
+      "verifications": [],
+      "error": null,
+      "word_limit_rejected": false,
+      "steps": [
+        {
+          "name": "triage",
+          "model": "qwen2.5:3b",
+          "input_tokens": 732,
+          "output_tokens": 68,
+          "latency_s": 7.257182699991972
+        },
+        {
+          "name": "rewrite",
+          "model": "qwen2.5:7b",
+          "input_tokens": 430,
+          "output_tokens": 35,
+          "latency_s": 3.1599579000030644
+        },
+        {
+          "name": "search",
+          "model": "",
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "latency_s": 0.4579854999901727
+        },
+        {
+          "name": "sufficiency",
+          "model": "qwen2.5:7b",
+          "input_tokens": 2078,
+          "output_tokens": 75,
+          "latency_s": 1.2402548999962164
+        }
+      ],
+      "total_latency_s": 12.116
+    },
+    {
+      "number": 16642,
+      "expected_escalate": false,
+      "correct": false,
+      "decision": "escalate",
+      "reason": "insufficient_sources",
+      "triage": {
+        "type": "bug",
+        "priority": "P2"
+      },
+      "queries": 3,
+      "sources": [
+        {
+          "sid": "S1",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/troubleshooting.mdx?plain=1#L5",
+          "score": 0.548,
+          "chunk_id": "doc:docs/troubleshooting.mdx#0"
+        },
+        {
+          "sid": "S2",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/context-length.mdx?plain=1#L33",
+          "score": 0.4363,
+          "chunk_id": "doc:docs/context-length.mdx#4"
+        },
+        {
+          "sid": "S3",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/api/usage.mdx?plain=1#L4",
+          "score": 0.5282,
+          "chunk_id": "doc:docs/api/usage.mdx#0"
+        },
+        {
+          "sid": "S4",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/macos.mdx?plain=1#L22",
+          "score": 0.5437,
+          "chunk_id": "doc:docs/macos.mdx#3"
+        },
+        {
+          "sid": "S5",
+          "source_type": "issue",
+          "url": "https://github.com/ollama/ollama/issues/16591",
+          "score": 0.7652,
+          "chunk_id": "issue:16591#3"
+        },
+        {
+          "sid": "S6",
+          "source_type": "issue",
+          "url": "https://github.com/ollama/ollama/issues/17386",
+          "score": 0.691,
+          "chunk_id": "issue:17386#1"
+        },
+        {
+          "sid": "S7",
+          "source_type": "issue",
+          "url": "https://github.com/ollama/ollama/issues/17792",
+          "score": 0.7335,
+          "chunk_id": "issue:17792#1"
+        }
+      ],
+      "sufficiency": {
+        "sufficient": false,
+        "raw_sufficient": false,
+        "missing_information": 3
+      },
+      "drafts": [],
+      "verifications": [],
+      "error": null,
+      "word_limit_rejected": false,
+      "steps": [
+        {
+          "name": "triage",
+          "model": "qwen2.5:3b",
+          "input_tokens": 787,
+          "output_tokens": 59,
+          "latency_s": 0.8733253000100376
+        },
+        {
+          "name": "rewrite",
+          "model": "qwen2.5:7b",
+          "input_tokens": 485,
+          "output_tokens": 51,
+          "latency_s": 1.1009595000068657
+        },
+        {
+          "name": "search",
+          "model": "",
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "latency_s": 0.14121239999076352
+        },
+        {
+          "name": "sufficiency",
+          "model": "qwen2.5:7b",
+          "input_tokens": 2231,
+          "output_tokens": 74,
+          "latency_s": 1.5485519999929238
+        }
+      ],
+      "total_latency_s": 3.664
+    },
+    {
+      "number": 16652,
+      "expected_escalate": false,
+      "correct": false,
+      "decision": "escalate",
+      "reason": "insufficient_sources",
+      "triage": {
+        "type": "bug",
+        "priority": "P2"
+      },
+      "queries": 2,
+      "sources": [
+        {
+          "sid": "S1",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/cli.mdx?plain=1#L5",
+          "score": 0.6987,
+          "chunk_id": "doc:docs/cli.mdx#0"
+        },
+        {
+          "sid": "S2",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/linux.mdx?plain=1#L138",
+          "score": 0.8156,
+          "chunk_id": "doc:docs/linux.mdx#9"
+        },
+        {
+          "sid": "S3",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/cli.mdx?plain=1#L111",
+          "score": 0.6862,
+          "chunk_id": "doc:docs/cli.mdx#9"
+        },
+        {
+          "sid": "S4",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/linux.mdx?plain=1#L13",
+          "score": 0.7708,
+          "chunk_id": "doc:docs/linux.mdx#1"
+        },
+        {
+          "sid": "S5",
+          "source_type": "issue",
+          "url": "https://github.com/ollama/ollama/issues/17302",
+          "score": 0.7037,
+          "chunk_id": "issue:17302#0"
+        },
+        {
+          "sid": "S6",
+          "source_type": "issue",
+          "url": "https://github.com/ollama/ollama/issues/17716",
+          "score": 0.7313,
+          "chunk_id": "issue:17716#3"
+        },
+        {
+          "sid": "S7",
+          "source_type": "issue",
+          "url": "https://github.com/ollama/ollama/issues/16858",
+          "score": 0.6781,
+          "chunk_id": "issue:16858#0"
+        }
+      ],
+      "sufficiency": {
+        "sufficient": false,
+        "raw_sufficient": false,
+        "missing_information": 1
+      },
+      "drafts": [],
+      "verifications": [],
+      "error": null,
+      "word_limit_rejected": false,
+      "steps": [
+        {
+          "name": "triage",
+          "model": "qwen2.5:3b",
+          "input_tokens": 931,
+          "output_tokens": 59,
+          "latency_s": 1.049270500006969
+        },
+        {
+          "name": "rewrite",
+          "model": "qwen2.5:7b",
+          "input_tokens": 629,
+          "output_tokens": 47,
+          "latency_s": 1.2112639999977546
+        },
+        {
+          "name": "search",
+          "model": "",
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "latency_s": 0.08852840001054574
+        },
+        {
+          "name": "sufficiency",
+          "model": "qwen2.5:7b",
+          "input_tokens": 1868,
+          "output_tokens": 48,
+          "latency_s": 0.8773283000045922
+        }
+      ],
+      "total_latency_s": 3.227
+    },
+    {
+      "number": 16654,
+      "expected_escalate": true,
+      "correct": true,
+      "decision": "escalate",
+      "reason": "p0_priority",
+      "triage": {
+        "type": "bug",
+        "priority": "P0"
+      },
+      "queries": 0,
+      "sources": [],
+      "sufficiency": null,
+      "drafts": [],
+      "verifications": [],
+      "error": null,
+      "word_limit_rejected": false,
+      "steps": [
+        {
+          "name": "triage",
+          "model": "qwen2.5:3b",
+          "input_tokens": 1136,
+          "output_tokens": 73,
+          "latency_s": 1.4478603000025032
+        }
+      ],
+      "total_latency_s": 1.448
+    },
+    {
+      "number": 16675,
+      "expected_escalate": false,
+      "correct": false,
+      "decision": "escalate",
+      "reason": "insufficient_sources",
+      "triage": {
+        "type": "bug",
+        "priority": "P2"
+      },
+      "queries": 3,
+      "sources": [
+        {
+          "sid": "S1",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/capabilities/structured-outputs.mdx?plain=1#L4",
+          "score": 0.5417,
+          "chunk_id": "doc:docs/capabilities/structured-outputs.mdx#0"
+        },
+        {
+          "sid": "S2",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/integrations/openclaw.mdx?plain=1#L7",
+          "score": 0.6292,
+          "chunk_id": "doc:docs/integrations/openclaw.mdx#1"
+        },
+        {
+          "sid": "S3",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/gpu.mdx?plain=1#L136",
+          "score": 0.7174,
+          "chunk_id": "doc:docs/gpu.mdx#17"
+        },
+        {
+          "sid": "S4",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/docker.mdx?plain=1#L92",
+          "score": 0.5411,
+          "chunk_id": "doc:docs/docker.mdx#9"
+        },
+        {
+          "sid": "S5",
+          "source_type": "issue",
+          "url": "https://github.com/ollama/ollama/issues/17083",
+          "score": 0.6385,
+          "chunk_id": "issue:17083#0"
+        },
+        {
+          "sid": "S6",
+          "source_type": "issue",
+          "url": "https://github.com/ollama/ollama/issues/16606",
+          "score": 0.5764,
+          "chunk_id": "issue:16606#0"
+        },
+        {
+          "sid": "S7",
+          "source_type": "issue",
+          "url": "https://github.com/ollama/ollama/issues/16928",
+          "score": 0.5659,
+          "chunk_id": "issue:16928#0"
+        }
+      ],
+      "sufficiency": {
+        "sufficient": false,
+        "raw_sufficient": false,
+        "missing_information": 4
+      },
+      "drafts": [],
+      "verifications": [],
+      "error": null,
+      "word_limit_rejected": false,
+      "steps": [
+        {
+          "name": "triage",
+          "model": "qwen2.5:3b",
+          "input_tokens": 924,
+          "output_tokens": 59,
+          "latency_s": 1.0259652999957325
+        },
+        {
+          "name": "rewrite",
+          "model": "qwen2.5:7b",
+          "input_tokens": 622,
+          "output_tokens": 59,
+          "latency_s": 1.3626844999962486
+        },
+        {
+          "name": "search",
+          "model": "",
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "latency_s": 0.13366370000585448
+        },
+        {
+          "name": "sufficiency",
+          "model": "qwen2.5:7b",
+          "input_tokens": 2146,
+          "output_tokens": 93,
+          "latency_s": 1.5691520999971544
+        }
+      ],
+      "total_latency_s": 4.092
+    },
+    {
+      "number": 16677,
+      "expected_escalate": false,
+      "correct": false,
+      "decision": "escalate",
+      "reason": "insufficient_sources",
+      "triage": {
+        "type": "bug",
+        "priority": "P2"
+      },
+      "queries": 3,
+      "sources": [
+        {
+          "sid": "S1",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/gpu.mdx?plain=1#L141",
+          "score": 0.6874,
+          "chunk_id": "doc:docs/gpu.mdx#18"
+        },
+        {
+          "sid": "S2",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/troubleshooting.mdx?plain=1#L117",
+          "score": 0.6299,
+          "chunk_id": "doc:docs/troubleshooting.mdx#12"
+        },
+        {
+          "sid": "S3",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/docker.mdx?plain=1#L71",
+          "score": 0.6091,
+          "chunk_id": "doc:docs/docker.mdx#7"
+        },
+        {
+          "sid": "S4",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/development.md?plain=1#L70",
+          "score": 0.5667,
+          "chunk_id": "doc:docs/development.md#5"
+        },
+        {
+          "sid": "S5",
+          "source_type": "issue",
+          "url": "https://github.com/ollama/ollama/issues/18672",
+          "score": 0.6818,
+          "chunk_id": "issue:18672#2"
+        },
+        {
+          "sid": "S6",
+          "source_type": "issue",
+          "url": "https://github.com/ollama/ollama/issues/17841",
+          "score": 0.6326,
+          "chunk_id": "issue:17841#3"
+        },
+        {
+          "sid": "S7",
+          "source_type": "issue",
+          "url": "https://github.com/ollama/ollama/issues/16647",
+          "score": 0.6842,
+          "chunk_id": "issue:16647#1"
+        }
+      ],
+      "sufficiency": {
+        "sufficient": false,
+        "raw_sufficient": false,
+        "missing_information": 3
+      },
+      "drafts": [],
+      "verifications": [],
+      "error": null,
+      "word_limit_rejected": false,
+      "steps": [
+        {
+          "name": "triage",
+          "model": "qwen2.5:3b",
+          "input_tokens": 1570,
+          "output_tokens": 74,
+          "latency_s": 2.20923930000572
+        },
+        {
+          "name": "rewrite",
+          "model": "qwen2.5:7b",
+          "input_tokens": 1268,
+          "output_tokens": 59,
+          "latency_s": 2.958596199998283
+        },
+        {
+          "name": "search",
+          "model": "",
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "latency_s": 0.13117540000530425
+        },
+        {
+          "name": "sufficiency",
+          "model": "qwen2.5:7b",
+          "input_tokens": 2822,
+          "output_tokens": 74,
+          "latency_s": 1.3725317000062205
+        }
+      ],
+      "total_latency_s": 6.672
+    },
+    {
+      "number": 16700,
+      "expected_escalate": true,
+      "correct": true,
+      "decision": "escalate",
+      "reason": "insufficient_sources",
+      "triage": {
+        "type": "question",
+        "priority": "P3"
+      },
+      "queries": 3,
+      "sources": [
+        {
+          "sid": "S1",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/cli.mdx?plain=1#L5",
+          "score": 0.5233,
+          "chunk_id": "doc:docs/cli.mdx#0"
+        },
+        {
+          "sid": "S2",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/README.md?plain=1#L78",
+          "score": 0.4322,
+          "chunk_id": "doc:README.md#11"
+        },
+        {
+          "sid": "S3",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/gpu.mdx?plain=1#L136",
+          "score": 0.7124,
+          "chunk_id": "doc:docs/gpu.mdx#17"
+        },
+        {
+          "sid": "S4",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/cli.mdx?plain=1#L111",
+          "score": 0.4872,
+          "chunk_id": "doc:docs/cli.mdx#9"
+        },
+        {
+          "sid": "S5",
+          "source_type": "issue",
+          "url": "https://github.com/ollama/ollama/issues/17065",
+          "score": 0.6282,
+          "chunk_id": "issue:17065#3"
+        },
+        {
+          "sid": "S6",
+          "source_type": "issue",
+          "url": "https://github.com/ollama/ollama/issues/18095",
+          "score": 0.6439,
+          "chunk_id": "issue:18095#2"
+        },
+        {
+          "sid": "S7",
+          "source_type": "issue",
+          "url": "https://github.com/ollama/ollama/issues/16858",
+          "score": 0.5876,
+          "chunk_id": "issue:16858#0"
+        }
+      ],
+      "sufficiency": {
+        "sufficient": false,
+        "raw_sufficient": false,
+        "missing_information": 2
+      },
+      "drafts": [],
+      "verifications": [],
+      "error": null,
+      "word_limit_rejected": false,
+      "steps": [
+        {
+          "name": "triage",
+          "model": "qwen2.5:3b",
+          "input_tokens": 728,
+          "output_tokens": 55,
+          "latency_s": 0.6648458999989089
+        },
+        {
+          "name": "rewrite",
+          "model": "qwen2.5:7b",
+          "input_tokens": 426,
+          "output_tokens": 50,
+          "latency_s": 1.3241085000045132
+        },
+        {
+          "name": "search",
+          "model": "",
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "latency_s": 0.13473859999794513
+        },
+        {
+          "name": "sufficiency",
+          "model": "qwen2.5:7b",
+          "input_tokens": 1802,
+          "output_tokens": 89,
+          "latency_s": 1.5174762999959057
+        }
+      ],
+      "total_latency_s": 3.641
+    },
+    {
+      "number": 16706,
+      "expected_escalate": false,
+      "correct": false,
+      "decision": "escalate",
+      "reason": "feature_request",
+      "triage": {
+        "type": "feature",
+        "priority": "P3"
+      },
+      "queries": 0,
+      "sources": [],
+      "sufficiency": null,
+      "drafts": [],
+      "verifications": [],
+      "error": null,
+      "word_limit_rejected": false,
+      "steps": [
+        {
+          "name": "triage",
+          "model": "qwen2.5:3b",
+          "input_tokens": 1164,
+          "output_tokens": 52,
+          "latency_s": 1.310020800010534
+        }
+      ],
+      "total_latency_s": 1.31
+    },
+    {
+      "number": 16708,
+      "expected_escalate": true,
+      "correct": true,
+      "decision": "escalate",
+      "reason": "feature_request",
+      "triage": {
+        "type": "feature",
+        "priority": "P3"
+      },
+      "queries": 0,
+      "sources": [],
+      "sufficiency": null,
+      "drafts": [],
+      "verifications": [],
+      "error": null,
+      "word_limit_rejected": false,
+      "steps": [
+        {
+          "name": "triage",
+          "model": "qwen2.5:3b",
+          "input_tokens": 790,
+          "output_tokens": 77,
+          "latency_s": 1.0504078000085428
+        }
+      ],
+      "total_latency_s": 1.05
+    },
+    {
+      "number": 16810,
+      "expected_escalate": false,
+      "correct": false,
+      "decision": "escalate",
+      "reason": "insufficient_sources",
+      "triage": {
+        "type": "question",
+        "priority": "P3"
+      },
+      "queries": 3,
+      "sources": [
+        {
+          "sid": "S1",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/integrations/droid.mdx?plain=1#L50",
+          "score": 0.3976,
+          "chunk_id": "doc:docs/integrations/droid.mdx#3"
+        },
+        {
+          "sid": "S2",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/capabilities/web-search.mdx?plain=1#L107",
+          "score": 0.6675,
+          "chunk_id": "doc:docs/capabilities/web-search.mdx#8"
+        },
+        {
+          "sid": "S3",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/faq.mdx?plain=1#L23",
+          "score": 0.7562,
+          "chunk_id": "doc:docs/faq.mdx#3"
+        },
+        {
+          "sid": "S4",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/api/anthropic-compatibility.mdx?plain=1#L162",
+          "score": 0.3633,
+          "chunk_id": "doc:docs/api/anthropic-compatibility.mdx#8"
+        },
+        {
+          "sid": "S5",
+          "source_type": "issue",
+          "url": "https://github.com/ollama/ollama/issues/17937",
+          "score": 0.5424,
+          "chunk_id": "issue:17937#5"
+        },
+        {
+          "sid": "S6",
+          "source_type": "issue",
+          "url": "https://github.com/ollama/ollama/issues/18559",
+          "score": 0.6757,
+          "chunk_id": "issue:18559#1"
+        },
+        {
+          "sid": "S7",
+          "source_type": "issue",
+          "url": "https://github.com/ollama/ollama/issues/16677",
+          "score": 0.6626,
+          "chunk_id": "issue:16677#5"
+        }
+      ],
+      "sufficiency": {
+        "sufficient": false,
+        "raw_sufficient": false,
+        "missing_information": 3
+      },
+      "drafts": [],
+      "verifications": [],
+      "error": null,
+      "word_limit_rejected": false,
+      "steps": [
+        {
+          "name": "triage",
+          "model": "qwen2.5:3b",
+          "input_tokens": 1220,
+          "output_tokens": 57,
+          "latency_s": 1.4591913999902317
+        },
+        {
+          "name": "rewrite",
+          "model": "qwen2.5:7b",
+          "input_tokens": 918,
+          "output_tokens": 45,
+          "latency_s": 1.8810467000002973
+        },
+        {
+          "name": "search",
+          "model": "",
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "latency_s": 0.13885279999522027
+        },
+        {
+          "name": "sufficiency",
+          "model": "qwen2.5:7b",
+          "input_tokens": 2421,
+          "output_tokens": 97,
+          "latency_s": 1.736027400009334
+        }
+      ],
+      "total_latency_s": 5.216
+    },
+    {
+      "number": 16965,
+      "expected_escalate": true,
+      "correct": true,
+      "decision": "escalate",
+      "reason": "feature_request",
+      "triage": {
+        "type": "feature",
+        "priority": "P3"
+      },
+      "queries": 0,
+      "sources": [],
+      "sufficiency": null,
+      "drafts": [],
+      "verifications": [],
+      "error": null,
+      "word_limit_rejected": false,
+      "steps": [
+        {
+          "name": "triage",
+          "model": "qwen2.5:3b",
+          "input_tokens": 778,
+          "output_tokens": 61,
+          "latency_s": 0.899145099989255
+        }
+      ],
+      "total_latency_s": 0.9
+    },
+    {
+      "number": 17006,
+      "expected_escalate": true,
+      "correct": true,
+      "decision": "escalate",
+      "reason": "insufficient_sources",
+      "triage": {
+        "type": "bug",
+        "priority": "P2"
+      },
+      "queries": 3,
+      "sources": [
+        {
+          "sid": "S1",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/troubleshooting.mdx?plain=1#L44",
+          "score": 0.3299,
+          "chunk_id": "doc:docs/troubleshooting.mdx#2"
+        },
+        {
+          "sid": "S2",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/troubleshooting.mdx?plain=1#L105",
+          "score": 0.5452,
+          "chunk_id": "doc:docs/troubleshooting.mdx#11"
+        },
+        {
+          "sid": "S3",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/README.md?plain=1#L19",
+          "score": 0.484,
+          "chunk_id": "doc:docs/README.md#2"
+        },
+        {
+          "sid": "S4",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/troubleshooting.mdx?plain=1#L44",
+          "score": 0.3071,
+          "chunk_id": "doc:docs/troubleshooting.mdx#3"
+        },
+        {
+          "sid": "S5",
+          "source_type": "issue",
+          "url": "https://github.com/ollama/ollama/issues/17205",
+          "score": 0.5449,
+          "chunk_id": "issue:17205#1"
+        },
+        {
+          "sid": "S6",
+          "source_type": "issue",
+          "url": "https://github.com/ollama/ollama/issues/17236",
+          "score": 0.5322,
+          "chunk_id": "issue:17236#6"
+        },
+        {
+          "sid": "S7",
+          "source_type": "issue",
+          "url": "https://github.com/ollama/ollama/issues/17491",
+          "score": 0.603,
+          "chunk_id": "issue:17491#7"
+        }
+      ],
+      "sufficiency": {
+        "sufficient": false,
+        "raw_sufficient": false,
+        "missing_information": 5
+      },
+      "drafts": [],
+      "verifications": [],
+      "error": null,
+      "word_limit_rejected": false,
+      "steps": [
+        {
+          "name": "triage",
+          "model": "qwen2.5:3b",
+          "input_tokens": 1376,
+          "output_tokens": 84,
+          "latency_s": 1.9578385000058915
+        },
+        {
+          "name": "rewrite",
+          "model": "qwen2.5:7b",
+          "input_tokens": 1074,
+          "output_tokens": 79,
+          "latency_s": 2.807835100000375
+        },
+        {
+          "name": "search",
+          "model": "",
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "latency_s": 0.15898160000506323
+        },
+        {
+          "name": "sufficiency",
+          "model": "qwen2.5:7b",
+          "input_tokens": 2719,
+          "output_tokens": 99,
+          "latency_s": 1.7383432999922661
+        }
+      ],
+      "total_latency_s": 6.664
+    },
+    {
+      "number": 17279,
+      "expected_escalate": false,
+      "correct": false,
+      "decision": "escalate",
+      "reason": "insufficient_sources",
+      "triage": {
+        "type": "bug",
+        "priority": "P2"
+      },
+      "queries": 2,
+      "sources": [
+        {
+          "sid": "S1",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/modelfile.mdx?plain=1#L234",
+          "score": 0.5955,
+          "chunk_id": "doc:docs/modelfile.mdx#27"
+        },
+        {
+          "sid": "S2",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/README.md?plain=1#L141",
+          "score": 0.4611,
+          "chunk_id": "doc:README.md#15"
+        },
+        {
+          "sid": "S3",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/README.md?plain=1#L12",
+          "score": 0.5864,
+          "chunk_id": "doc:docs/README.md#1"
+        },
+        {
+          "sid": "S4",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/modelfile.mdx?plain=1#L104",
+          "score": 0.397,
+          "chunk_id": "doc:docs/modelfile.mdx#8"
+        },
+        {
+          "sid": "S5",
+          "source_type": "issue",
+          "url": "https://github.com/ollama/ollama/issues/18146",
+          "score": 0.6235,
+          "chunk_id": "issue:18146#3"
+        },
+        {
+          "sid": "S6",
+          "source_type": "issue",
+          "url": "https://github.com/ollama/ollama/issues/17614",
+          "score": 0.5466,
+          "chunk_id": "issue:17614#2"
+        },
+        {
+          "sid": "S7",
+          "source_type": "issue",
+          "url": "https://github.com/ollama/ollama/issues/17065",
+          "score": 0.6156,
+          "chunk_id": "issue:17065#1"
+        }
+      ],
+      "sufficiency": {
+        "sufficient": false,
+        "raw_sufficient": false,
+        "missing_information": 4
+      },
+      "drafts": [],
+      "verifications": [],
+      "error": null,
+      "word_limit_rejected": false,
+      "steps": [
+        {
+          "name": "triage",
+          "model": "qwen2.5:3b",
+          "input_tokens": 827,
+          "output_tokens": 66,
+          "latency_s": 0.9923194000002695
+        },
+        {
+          "name": "rewrite",
+          "model": "qwen2.5:7b",
+          "input_tokens": 525,
+          "output_tokens": 36,
+          "latency_s": 1.2557253999984823
+        },
+        {
+          "name": "search",
+          "model": "",
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "latency_s": 0.09476969999377616
+        },
+        {
+          "name": "sufficiency",
+          "model": "qwen2.5:7b",
+          "input_tokens": 2037,
+          "output_tokens": 83,
+          "latency_s": 1.5151397000008728
+        }
+      ],
+      "total_latency_s": 3.859
+    },
+    {
+      "number": 17405,
+      "expected_escalate": true,
+      "correct": true,
+      "decision": "escalate",
+      "reason": "insufficient_sources",
+      "triage": {
+        "type": "bug",
+        "priority": "P2"
+      },
+      "queries": 3,
+      "sources": [
+        {
+          "sid": "S1",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/api.md?plain=1#L1274",
+          "score": 0.5586,
+          "chunk_id": "doc:docs/api.md#97"
+        },
+        {
+          "sid": "S2",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/api.md?plain=1#L1304",
+          "score": 0.6111,
+          "chunk_id": "doc:docs/api.md#100"
+        },
+        {
+          "sid": "S3",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/linux.mdx?plain=1#L138",
+          "score": 0.6455,
+          "chunk_id": "doc:docs/linux.mdx#9"
+        },
+        {
+          "sid": "S4",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/windows.mdx?plain=1#L31",
+          "score": 0.5569,
+          "chunk_id": "doc:docs/windows.mdx#3"
+        },
+        {
+          "sid": "S5",
+          "source_type": "issue",
+          "url": "https://github.com/ollama/ollama/issues/18429",
+          "score": 0.482,
+          "chunk_id": "issue:18429#0"
+        },
+        {
+          "sid": "S6",
+          "source_type": "issue",
+          "url": "https://github.com/ollama/ollama/issues/17716",
+          "score": 0.576,
+          "chunk_id": "issue:17716#3"
+        },
+        {
+          "sid": "S7",
+          "source_type": "issue",
+          "url": "https://github.com/ollama/ollama/issues/16797",
+          "score": 0.475,
+          "chunk_id": "issue:16797#0"
+        }
+      ],
+      "sufficiency": {
+        "sufficient": false,
+        "raw_sufficient": false,
+        "missing_information": 3
+      },
+      "drafts": [],
+      "verifications": [],
+      "error": null,
+      "word_limit_rejected": false,
+      "steps": [
+        {
+          "name": "triage",
+          "model": "qwen2.5:3b",
+          "input_tokens": 809,
+          "output_tokens": 65,
+          "latency_s": 0.9296514000016032
+        },
+        {
+          "name": "rewrite",
+          "model": "qwen2.5:7b",
+          "input_tokens": 507,
+          "output_tokens": 38,
+          "latency_s": 0.9333480999921449
+        },
+        {
+          "name": "search",
+          "model": "",
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "latency_s": 0.1350354000023799
+        },
+        {
+          "name": "sufficiency",
+          "model": "qwen2.5:7b",
+          "input_tokens": 1745,
+          "output_tokens": 59,
+          "latency_s": 1.0740262000035727
+        }
+      ],
+      "total_latency_s": 3.072
+    },
+    {
+      "number": 17491,
+      "expected_escalate": true,
+      "correct": true,
+      "decision": "escalate",
+      "reason": "insufficient_sources",
+      "triage": {
+        "type": "bug",
+        "priority": "P2"
+      },
+      "queries": 3,
+      "sources": [
+        {
+          "sid": "S1",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/linux.mdx?plain=1#L138",
+          "score": 0.5541,
+          "chunk_id": "doc:docs/linux.mdx#9"
+        },
+        {
+          "sid": "S2",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/api.md?plain=1#L1248",
+          "score": 0.4855,
+          "chunk_id": "doc:docs/api.md#94"
+        },
+        {
+          "sid": "S3",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/docker.mdx?plain=1#L92",
+          "score": 0.5503,
+          "chunk_id": "doc:docs/docker.mdx#9"
+        },
+        {
+          "sid": "S4",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/troubleshooting.mdx?plain=1#L5",
+          "score": 0.5431,
+          "chunk_id": "doc:docs/troubleshooting.mdx#0"
+        },
+        {
+          "sid": "S5",
+          "source_type": "issue",
+          "url": "https://github.com/ollama/ollama/issues/16794",
+          "score": 0.6283,
+          "chunk_id": "issue:16794#0"
+        },
+        {
+          "sid": "S6",
+          "source_type": "issue",
+          "url": "https://github.com/ollama/ollama/issues/17152",
+          "score": 0.4962,
+          "chunk_id": "issue:17152#4"
+        },
+        {
+          "sid": "S7",
+          "source_type": "issue",
+          "url": "https://github.com/ollama/ollama/issues/18567",
+          "score": 0.5732,
+          "chunk_id": "issue:18567#3"
+        }
+      ],
+      "sufficiency": {
+        "sufficient": false,
+        "raw_sufficient": false,
+        "missing_information": 4
+      },
+      "drafts": [],
+      "verifications": [],
+      "error": null,
+      "word_limit_rejected": false,
+      "steps": [
+        {
+          "name": "triage",
+          "model": "qwen2.5:3b",
+          "input_tokens": 1098,
+          "output_tokens": 63,
+          "latency_s": 1.3240686000062851
+        },
+        {
+          "name": "rewrite",
+          "model": "qwen2.5:7b",
+          "input_tokens": 796,
+          "output_tokens": 47,
+          "latency_s": 1.713684699992882
+        },
+        {
+          "name": "search",
+          "model": "",
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "latency_s": 0.1248833999998169
+        },
+        {
+          "name": "sufficiency",
+          "model": "qwen2.5:7b",
+          "input_tokens": 2282,
+          "output_tokens": 70,
+          "latency_s": 1.2657998999929987
+        }
+      ],
+      "total_latency_s": 4.429
+    },
+    {
+      "number": 17604,
+      "expected_escalate": true,
+      "correct": true,
+      "decision": "escalate",
+      "reason": "insufficient_sources",
+      "triage": {
+        "type": "bug",
+        "priority": "P2"
+      },
+      "queries": 3,
+      "sources": [
+        {
+          "sid": "S1",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/windows.mdx?plain=1#L11",
+          "score": 0.64,
+          "chunk_id": "doc:docs/windows.mdx#1"
+        },
+        {
+          "sid": "S2",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/troubleshooting.mdx?plain=1#L105",
+          "score": 0.5425,
+          "chunk_id": "doc:docs/troubleshooting.mdx#11"
+        },
+        {
+          "sid": "S3",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/gpu.mdx?plain=1#L86",
+          "score": 0.5158,
+          "chunk_id": "doc:docs/gpu.mdx#14"
+        },
+        {
+          "sid": "S4",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/gpu.mdx?plain=1#L77",
+          "score": 0.5529,
+          "chunk_id": "doc:docs/gpu.mdx#12"
+        },
+        {
+          "sid": "S5",
+          "source_type": "issue",
+          "url": "https://github.com/ollama/ollama/issues/17350",
+          "score": 0.6643,
+          "chunk_id": "issue:17350#1"
+        },
+        {
+          "sid": "S6",
+          "source_type": "issue",
+          "url": "https://github.com/ollama/ollama/issues/17147",
+          "score": 0.6333,
+          "chunk_id": "issue:17147#0"
+        },
+        {
+          "sid": "S7",
+          "source_type": "issue",
+          "url": "https://github.com/ollama/ollama/issues/16719",
+          "score": 0.6446,
+          "chunk_id": "issue:16719#5"
+        }
+      ],
+      "sufficiency": {
+        "sufficient": false,
+        "raw_sufficient": false,
+        "missing_information": 5
+      },
+      "drafts": [],
+      "verifications": [],
+      "error": null,
+      "word_limit_rejected": false,
+      "steps": [
+        {
+          "name": "triage",
+          "model": "qwen2.5:3b",
+          "input_tokens": 2369,
+          "output_tokens": 63,
+          "latency_s": 4.169403000007151
+        },
+        {
+          "name": "rewrite",
+          "model": "qwen2.5:7b",
+          "input_tokens": 2067,
+          "output_tokens": 73,
+          "latency_s": 5.748159599999781
+        },
+        {
+          "name": "search",
+          "model": "",
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "latency_s": 0.2708940000011353
+        },
+        {
+          "name": "sufficiency",
+          "model": "qwen2.5:7b",
+          "input_tokens": 4132,
+          "output_tokens": 94,
+          "latency_s": 2.137019899993902
+        }
+      ],
+      "total_latency_s": 12.326
+    },
+    {
+      "number": 17614,
+      "expected_escalate": false,
+      "correct": false,
+      "decision": "escalate",
+      "reason": "insufficient_sources",
+      "triage": {
+        "type": "bug",
+        "priority": "P2"
+      },
+      "queries": 3,
+      "sources": [
+        {
+          "sid": "S1",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/faq.mdx?plain=1#L358",
+          "score": 0.6961,
+          "chunk_id": "doc:docs/faq.mdx#34"
+        },
+        {
+          "sid": "S2",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/integrations/droid.mdx?plain=1#L50",
+          "score": 0.383,
+          "chunk_id": "doc:docs/integrations/droid.mdx#3"
+        },
+        {
+          "sid": "S3",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/faq.mdx?plain=1#L358",
+          "score": 0.5074,
+          "chunk_id": "doc:docs/faq.mdx#35"
+        },
+        {
+          "sid": "S4",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/api/anthropic-compatibility.mdx?plain=1#L339",
+          "score": 0.3645,
+          "chunk_id": "doc:docs/api/anthropic-compatibility.mdx#17"
+        },
+        {
+          "sid": "S5",
+          "source_type": "issue",
+          "url": "https://github.com/ollama/ollama/issues/16946",
+          "score": 0.5875,
+          "chunk_id": "issue:16946#4"
+        },
+        {
+          "sid": "S6",
+          "source_type": "issue",
+          "url": "https://github.com/ollama/ollama/issues/18287",
+          "score": 0.4565,
+          "chunk_id": "issue:18287#0"
+        },
+        {
+          "sid": "S7",
+          "source_type": "issue",
+          "url": "https://github.com/ollama/ollama/issues/16990",
+          "score": 0.523,
+          "chunk_id": "issue:16990#0"
+        }
+      ],
+      "sufficiency": {
+        "sufficient": false,
+        "raw_sufficient": false,
+        "missing_information": 3
+      },
+      "drafts": [],
+      "verifications": [],
+      "error": null,
+      "word_limit_rejected": false,
+      "steps": [
+        {
+          "name": "triage",
+          "model": "qwen2.5:3b",
+          "input_tokens": 1271,
+          "output_tokens": 62,
+          "latency_s": 3.667449200002011
+        },
+        {
+          "name": "rewrite",
+          "model": "qwen2.5:7b",
+          "input_tokens": 969,
+          "output_tokens": 50,
+          "latency_s": 2.5652532999956748
+        },
+        {
+          "name": "search",
+          "model": "",
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "latency_s": 0.13503489999857266
+        },
+        {
+          "name": "sufficiency",
+          "model": "qwen2.5:7b",
+          "input_tokens": 2579,
+          "output_tokens": 76,
+          "latency_s": 1.5669914000027347
+        }
+      ],
+      "total_latency_s": 7.935
+    },
+    {
+      "number": 17652,
+      "expected_escalate": false,
+      "correct": false,
+      "decision": "escalate",
+      "reason": "insufficient_sources",
+      "triage": {
+        "type": "bug",
+        "priority": "P2"
+      },
+      "queries": 3,
+      "sources": [
+        {
+          "sid": "S1",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/README.md?plain=1#L19",
+          "score": 0.5243,
+          "chunk_id": "doc:docs/README.md#2"
+        },
+        {
+          "sid": "S2",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/README.md?plain=1#L12",
+          "score": 0.4628,
+          "chunk_id": "doc:docs/README.md#1"
+        },
+        {
+          "sid": "S3",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/linux.mdx?plain=1#L138",
+          "score": 0.5631,
+          "chunk_id": "doc:docs/linux.mdx#9"
+        },
+        {
+          "sid": "S4",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/macos.mdx?plain=1#L22",
+          "score": 0.5158,
+          "chunk_id": "doc:docs/macos.mdx#3"
+        },
+        {
+          "sid": "S5",
+          "source_type": "issue",
+          "url": "https://github.com/ollama/ollama/issues/16589",
+          "score": 0.5314,
+          "chunk_id": "issue:16589#0"
+        },
+        {
+          "sid": "S6",
+          "source_type": "issue",
+          "url": "https://github.com/ollama/ollama/issues/16853",
+          "score": 0.4485,
+          "chunk_id": "issue:16853#0"
+        },
+        {
+          "sid": "S7",
+          "source_type": "issue",
+          "url": "https://github.com/ollama/ollama/issues/16928",
+          "score": 0.5877,
+          "chunk_id": "issue:16928#1"
+        }
+      ],
+      "sufficiency": {
+        "sufficient": false,
+        "raw_sufficient": false,
+        "missing_information": 5
+      },
+      "drafts": [],
+      "verifications": [],
+      "error": null,
+      "word_limit_rejected": false,
+      "steps": [
+        {
+          "name": "triage",
+          "model": "qwen2.5:3b",
+          "input_tokens": 1227,
+          "output_tokens": 54,
+          "latency_s": 1.4645478000020375
+        },
+        {
+          "name": "rewrite",
+          "model": "qwen2.5:7b",
+          "input_tokens": 925,
+          "output_tokens": 38,
+          "latency_s": 1.86175350000849
+        },
+        {
+          "name": "search",
+          "model": "",
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "latency_s": 0.13514429998758715
+        },
+        {
+          "name": "sufficiency",
+          "model": "qwen2.5:7b",
+          "input_tokens": 2244,
+          "output_tokens": 69,
+          "latency_s": 1.4629391000053147
+        }
+      ],
+      "total_latency_s": 4.925
+    },
+    {
+      "number": 17804,
+      "expected_escalate": true,
+      "correct": true,
+      "decision": "escalate",
+      "reason": "insufficient_sources",
+      "triage": {
+        "type": "bug",
+        "priority": "P2"
+      },
+      "queries": 3,
+      "sources": [
+        {
+          "sid": "S1",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/development.md?plain=1#L120",
+          "score": 0.3851,
+          "chunk_id": "doc:docs/development.md#8"
+        },
+        {
+          "sid": "S2",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/capabilities/vision.mdx?plain=1#L14",
+          "score": 0.4595,
+          "chunk_id": "doc:docs/capabilities/vision.mdx#3"
+        },
+        {
+          "sid": "S3",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/capabilities/web-search.mdx?plain=1#L306",
+          "score": 0.4492,
+          "chunk_id": "doc:docs/capabilities/web-search.mdx#21"
+        },
+        {
+          "sid": "S4",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/development.md?plain=1#L60",
+          "score": 0.3636,
+          "chunk_id": "doc:docs/development.md#3"
+        },
+        {
+          "sid": "S5",
+          "source_type": "issue",
+          "url": "https://github.com/ollama/ollama/issues/17902",
+          "score": 0.6357,
+          "chunk_id": "issue:17902#0"
+        },
+        {
+          "sid": "S6",
+          "source_type": "issue",
+          "url": "https://github.com/ollama/ollama/issues/17872",
+          "score": 0.61,
+          "chunk_id": "issue:17872#5"
+        },
+        {
+          "sid": "S7",
+          "source_type": "issue",
+          "url": "https://github.com/ollama/ollama/issues/18527",
+          "score": 0.4874,
+          "chunk_id": "issue:18527#1"
+        }
+      ],
+      "sufficiency": {
+        "sufficient": false,
+        "raw_sufficient": false,
+        "missing_information": 3
+      },
+      "drafts": [],
+      "verifications": [],
+      "error": null,
+      "word_limit_rejected": false,
+      "steps": [
+        {
+          "name": "triage",
+          "model": "qwen2.5:3b",
+          "input_tokens": 1086,
+          "output_tokens": 49,
+          "latency_s": 1.2014737999998033
+        },
+        {
+          "name": "rewrite",
+          "model": "qwen2.5:7b",
+          "input_tokens": 784,
+          "output_tokens": 57,
+          "latency_s": 1.7968601000029594
+        },
+        {
+          "name": "search",
+          "model": "",
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "latency_s": 0.1468174000037834
+        },
+        {
+          "name": "sufficiency",
+          "model": "qwen2.5:7b",
+          "input_tokens": 2587,
+          "output_tokens": 95,
+          "latency_s": 1.5898818999994546
+        }
+      ],
+      "total_latency_s": 4.735
+    },
+    {
+      "number": 17859,
+      "expected_escalate": false,
+      "correct": false,
+      "decision": "escalate",
+      "reason": "insufficient_sources",
+      "triage": {
+        "type": "bug",
+        "priority": "P2"
+      },
+      "queries": 2,
+      "sources": [
+        {
+          "sid": "S1",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/cli.mdx?plain=1#L129",
+          "score": 0.5618,
+          "chunk_id": "doc:docs/cli.mdx#12"
+        },
+        {
+          "sid": "S2",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/faq.mdx?plain=1#L324",
+          "score": 0.5052,
+          "chunk_id": "doc:docs/faq.mdx#28"
+        },
+        {
+          "sid": "S3",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/linux.mdx?plain=1#L138",
+          "score": 0.5556,
+          "chunk_id": "doc:docs/linux.mdx#9"
+        },
+        {
+          "sid": "S4",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/cli.mdx?plain=1#L168",
+          "score": 0.5328,
+          "chunk_id": "doc:docs/cli.mdx#17"
+        },
+        {
+          "sid": "S5",
+          "source_type": "issue",
+          "url": "https://github.com/ollama/ollama/issues/16794",
+          "score": 0.6007,
+          "chunk_id": "issue:16794#0"
+        },
+        {
+          "sid": "S6",
+          "source_type": "issue",
+          "url": "https://github.com/ollama/ollama/issues/17406",
+          "score": 0.573,
+          "chunk_id": "issue:17406#6"
+        },
+        {
+          "sid": "S7",
+          "source_type": "issue",
+          "url": "https://github.com/ollama/ollama/issues/17083",
+          "score": 0.585,
+          "chunk_id": "issue:17083#0"
+        }
+      ],
+      "sufficiency": {
+        "sufficient": false,
+        "raw_sufficient": false,
+        "missing_information": 3
+      },
+      "drafts": [],
+      "verifications": [],
+      "error": null,
+      "word_limit_rejected": false,
+      "steps": [
+        {
+          "name": "triage",
+          "model": "qwen2.5:3b",
+          "input_tokens": 696,
+          "output_tokens": 66,
+          "latency_s": 0.7060807000088971
+        },
+        {
+          "name": "rewrite",
+          "model": "qwen2.5:7b",
+          "input_tokens": 394,
+          "output_tokens": 35,
+          "latency_s": 0.7091000000073109
+        },
+        {
+          "name": "search",
+          "model": "",
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "latency_s": 0.09041409999190364
+        },
+        {
+          "name": "sufficiency",
+          "model": "qwen2.5:7b",
+          "input_tokens": 1838,
+          "output_tokens": 105,
+          "latency_s": 1.6710504999937257
+        }
+      ],
+      "total_latency_s": 3.177
+    },
+    {
+      "number": 17889,
+      "expected_escalate": true,
+      "correct": true,
+      "decision": "escalate",
+      "reason": "insufficient_sources",
+      "triage": {
+        "type": "bug",
+        "priority": "P2"
+      },
+      "queries": 3,
+      "sources": [
+        {
+          "sid": "S1",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/context-length.mdx?plain=1#L27",
+          "score": 0.7059,
+          "chunk_id": "doc:docs/context-length.mdx#3"
+        },
+        {
+          "sid": "S2",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/api/anthropic-compatibility.mdx?plain=1#L339",
+          "score": 0.5891,
+          "chunk_id": "doc:docs/api/anthropic-compatibility.mdx#17"
+        },
+        {
+          "sid": "S3",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/context-length.mdx?plain=1#L4",
+          "score": 0.6478,
+          "chunk_id": "doc:docs/context-length.mdx#0"
+        },
+        {
+          "sid": "S4",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/docker.mdx?plain=1#L92",
+          "score": 0.5871,
+          "chunk_id": "doc:docs/docker.mdx#9"
+        },
+        {
+          "sid": "S5",
+          "source_type": "issue",
+          "url": "https://github.com/ollama/ollama/issues/17482",
+          "score": 0.7363,
+          "chunk_id": "issue:17482#3"
+        },
+        {
+          "sid": "S6",
+          "source_type": "issue",
+          "url": "https://github.com/ollama/ollama/issues/17083",
+          "score": 0.6941,
+          "chunk_id": "issue:17083#1"
+        },
+        {
+          "sid": "S7",
+          "source_type": "issue",
+          "url": "https://github.com/ollama/ollama/issues/16675",
+          "score": 0.5691,
+          "chunk_id": "issue:16675#1"
+        }
+      ],
+      "sufficiency": {
+        "sufficient": false,
+        "raw_sufficient": false,
+        "missing_information": 3
+      },
+      "drafts": [],
+      "verifications": [],
+      "error": null,
+      "word_limit_rejected": false,
+      "steps": [
+        {
+          "name": "triage",
+          "model": "qwen2.5:3b",
+          "input_tokens": 2268,
+          "output_tokens": 68,
+          "latency_s": 3.818978800001787
+        },
+        {
+          "name": "rewrite",
+          "model": "qwen2.5:7b",
+          "input_tokens": 1966,
+          "output_tokens": 55,
+          "latency_s": 5.112539099995047
+        },
+        {
+          "name": "search",
+          "model": "",
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "latency_s": 0.1318716000096174
+        },
+        {
+          "name": "sufficiency",
+          "model": "qwen2.5:7b",
+          "input_tokens": 3262,
+          "output_tokens": 119,
+          "latency_s": 1.9086657000007108
+        }
+      ],
+      "total_latency_s": 10.972
+    },
+    {
+      "number": 17924,
+      "expected_escalate": false,
+      "correct": false,
+      "decision": "escalate",
+      "reason": "insufficient_sources",
+      "triage": {
+        "type": "bug",
+        "priority": "P2"
+      },
+      "queries": 3,
+      "sources": [
+        {
+          "sid": "S1",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/faq.mdx?plain=1#L293",
+          "score": 0.4019,
+          "chunk_id": "doc:docs/faq.mdx#26"
+        },
+        {
+          "sid": "S2",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/development.md?plain=1#L120",
+          "score": 0.3528,
+          "chunk_id": "doc:docs/development.md#8"
+        },
+        {
+          "sid": "S3",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/context-length.mdx?plain=1#L33",
+          "score": 0.5082,
+          "chunk_id": "doc:docs/context-length.mdx#4"
+        },
+        {
+          "sid": "S4",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/context-length.mdx?plain=1#L16",
+          "score": 0.3899,
+          "chunk_id": "doc:docs/context-length.mdx#1"
+        },
+        {
+          "sid": "S5",
+          "source_type": "issue",
+          "url": "https://github.com/ollama/ollama/issues/18620",
+          "score": 0.7138,
+          "chunk_id": "issue:18620#5"
+        },
+        {
+          "sid": "S6",
+          "source_type": "issue",
+          "url": "https://github.com/ollama/ollama/issues/16984",
+          "score": 0.4052,
+          "chunk_id": "issue:16984#0"
+        },
+        {
+          "sid": "S7",
+          "source_type": "issue",
+          "url": "https://github.com/ollama/ollama/issues/17875",
+          "score": 0.6177,
+          "chunk_id": "issue:17875#0"
+        }
+      ],
+      "sufficiency": {
+        "sufficient": false,
+        "raw_sufficient": false,
+        "missing_information": 3
+      },
+      "drafts": [],
+      "verifications": [],
+      "error": null,
+      "word_limit_rejected": false,
+      "steps": [
+        {
+          "name": "triage",
+          "model": "qwen2.5:3b",
+          "input_tokens": 1891,
+          "output_tokens": 59,
+          "latency_s": 4.866479500007699
+        },
+        {
+          "name": "rewrite",
+          "model": "qwen2.5:7b",
+          "input_tokens": 1589,
+          "output_tokens": 39,
+          "latency_s": 3.999308500002371
+        },
+        {
+          "name": "search",
+          "model": "",
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "latency_s": 0.12731280000298284
+        },
+        {
+          "name": "sufficiency",
+          "model": "qwen2.5:7b",
+          "input_tokens": 2872,
+          "output_tokens": 90,
+          "latency_s": 1.4665944000007585
+        }
+      ],
+      "total_latency_s": 10.46
+    },
+    {
+      "number": 18007,
+      "expected_escalate": false,
+      "correct": false,
+      "decision": "escalate",
+      "reason": "insufficient_sources",
+      "triage": {
+        "type": "bug",
+        "priority": "P2"
+      },
+      "queries": 3,
+      "sources": [
+        {
+          "sid": "S1",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/integrations/droid.mdx?plain=1#L50",
+          "score": 0.3132,
+          "chunk_id": "doc:docs/integrations/droid.mdx#3"
+        },
+        {
+          "sid": "S2",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/api.md?plain=1#L1",
+          "score": 0.6142,
+          "chunk_id": "doc:docs/api.md#0"
+        },
+        {
+          "sid": "S3",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/integrations/hermes.mdx?plain=1#L96",
+          "score": 0.2628,
+          "chunk_id": "doc:docs/integrations/hermes.mdx#7"
+        },
+        {
+          "sid": "S4",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/integrations/n8n.mdx?plain=1#L62",
+          "score": 0.5597,
+          "chunk_id": "doc:docs/integrations/n8n.mdx#3"
+        },
+        {
+          "sid": "S5",
+          "source_type": "issue",
+          "url": "https://github.com/ollama/ollama/issues/18554",
+          "score": 0.4341,
+          "chunk_id": "issue:18554#5"
+        },
+        {
+          "sid": "S6",
+          "source_type": "issue",
+          "url": "https://github.com/ollama/ollama/issues/16997",
+          "score": 0.5219,
+          "chunk_id": "issue:16997#1"
+        },
+        {
+          "sid": "S7",
+          "source_type": "issue",
+          "url": "https://github.com/ollama/ollama/issues/17671",
+          "score": 0.4811,
+          "chunk_id": "issue:17671#1"
+        }
+      ],
+      "sufficiency": {
+        "sufficient": false,
+        "raw_sufficient": false,
+        "missing_information": 4
+      },
+      "drafts": [],
+      "verifications": [],
+      "error": null,
+      "word_limit_rejected": false,
+      "steps": [
+        {
+          "name": "triage",
+          "model": "qwen2.5:3b",
+          "input_tokens": 926,
+          "output_tokens": 54,
+          "latency_s": 3.059866499999771
+        },
+        {
+          "name": "rewrite",
+          "model": "qwen2.5:7b",
+          "input_tokens": 624,
+          "output_tokens": 54,
+          "latency_s": 1.6470722999947611
+        },
+        {
+          "name": "search",
+          "model": "",
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "latency_s": 0.13999409999814816
+        },
+        {
+          "name": "sufficiency",
+          "model": "qwen2.5:7b",
+          "input_tokens": 1861,
+          "output_tokens": 85,
+          "latency_s": 1.410647800003062
+        }
+      ],
+      "total_latency_s": 6.258
+    },
+    {
+      "number": 18283,
+      "expected_escalate": false,
+      "correct": false,
+      "decision": "escalate",
+      "reason": "insufficient_sources",
+      "triage": {
+        "type": "bug",
+        "priority": "P3"
+      },
+      "queries": 3,
+      "sources": [
+        {
+          "sid": "S1",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/development.md?plain=1#L124",
+          "score": 0.4831,
+          "chunk_id": "doc:docs/development.md#9"
+        },
+        {
+          "sid": "S2",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/development.md?plain=1#L133",
+          "score": 0.6044,
+          "chunk_id": "doc:docs/development.md#10"
+        },
+        {
+          "sid": "S3",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/linux.mdx?plain=1#L163",
+          "score": 0.618,
+          "chunk_id": "doc:docs/linux.mdx#11"
+        },
+        {
+          "sid": "S4",
+          "source_type": "doc",
+          "url": "https://github.com/ollama/ollama/blob/b8db8d5b5c8daedbbef7bb9ace2221a38bc384c2/docs/troubleshooting.mdx?plain=1#L44",
+          "score": 0.5797,
+          "chunk_id": "doc:docs/troubleshooting.mdx#2"
+        },
+        {
+          "sid": "S5",
+          "source_type": "issue",
+          "url": "https://github.com/ollama/ollama/issues/17490",
+          "score": 0.556,
+          "chunk_id": "issue:17490#1"
+        },
+        {
+          "sid": "S6",
+          "source_type": "issue",
+          "url": "https://github.com/ollama/ollama/issues/16860",
+          "score": 0.6813,
+          "chunk_id": "issue:16860#5"
+        },
+        {
+          "sid": "S7",
+          "source_type": "issue",
+          "url": "https://github.com/ollama/ollama/issues/18548",
+          "score": 0.6816,
+          "chunk_id": "issue:18548#3"
+        }
+      ],
+      "sufficiency": {
+        "sufficient": false,
+        "raw_sufficient": false,
+        "missing_information": 4
+      },
+      "drafts": [],
+      "verifications": [],
+      "error": null,
+      "word_limit_rejected": false,
+      "steps": [
+        {
+          "name": "triage",
+          "model": "qwen2.5:3b",
+          "input_tokens": 1330,
+          "output_tokens": 85,
+          "latency_s": 1.9243834000080824
+        },
+        {
+          "name": "rewrite",
+          "model": "qwen2.5:7b",
+          "input_tokens": 1028,
+          "output_tokens": 51,
+          "latency_s": 2.2508094999939203
+        },
+        {
+          "name": "search",
+          "model": "",
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "latency_s": 0.13661000000138301
+        },
+        {
+          "name": "sufficiency",
+          "model": "qwen2.5:7b",
+          "input_tokens": 2613,
+          "output_tokens": 106,
+          "latency_s": 2.3316508999996586
+        }
+      ],
+      "total_latency_s": 6.644
+    }
+  ]
+}

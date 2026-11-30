@@ -1,13 +1,19 @@
 """Mesure du pipeline complet sur un jeu annoté : répondre ou escalader, comparé à « escalate ».
 
 Usage (jeu de développement, par défaut) :
-    python scripts/eval_pipeline.py
+    python scripts/eval_pipeline.py                 # mode assistant (défaut)
+    python scripts/eval_pipeline.py --mode filter   # mode de l'étape 7 (filtres LLM)
+    python scripts/eval_pipeline.py --mode filter --review-all
     python scripts/eval_pipeline.py --no-rewrite --model qwen2.5:7b
-    python scripts/eval_pipeline.py --review-all   # revue de chaque brouillon, même escaladé
+
+Mode assistant : aucune décision répondre / escalader ; statuts (no_draft, draft_ready,
+draft_with_warnings), alertes en code par raison, avis de suffisance et du vérificateur ;
+le fichier de revue de chaque brouillon est toujours écrit (data/review/…_assistant.md).
 
 Mêmes garde-fous qu'eval_triage.py : le jeu d'évaluation est refusé sans --final.
-Sorties : résumé JSON sans texte dans eval/results/ (versionné) ; fichier de revue
-Markdown des réponses données dans data/review/ (ignoré par Git).
+Sorties : résumé JSON sans texte dans eval/results/ (versionné) ; résultats complets
+avec texte dans data/runs/ et fichiers de revue Markdown dans data/review/ (ignorés
+par Git).
 """
 
 from __future__ import annotations
@@ -24,6 +30,7 @@ from dotenv import load_dotenv
 
 from agent_support.agents import AnswerAgent, ResearchAgent, TriageAgent
 from agent_support.agents.prompts import load_prompt
+from agent_support.agents.sufficiency import SufficiencyAgent
 from agent_support.agents.verifier import VerifierAgent
 from agent_support.annotation import AnnotationFileError, load_annotations
 from agent_support.ingestion.github import write_json_atomic
@@ -32,9 +39,12 @@ from agent_support.llm.ollama_client import DEFAULT_MODEL, DEFAULT_NUM_CTX
 from agent_support.pipeline import process_ticket
 from agent_support.pipeline_eval import (
     PROMPT_NAMES,
+    AssistantMetrics,
     PipelineItem,
     PipelineMetrics,
+    build_run,
     build_summary,
+    compute_assistant_metrics,
     compute_metrics,
     run_pipeline,
     write_review,
@@ -55,11 +65,16 @@ from agent_support.triage_eval import (
 )
 
 LIMITS = (
-    "même modèle pour le rédacteur et le vérificateur (erreurs corrélées possibles)",
+    "les 20 tickets relus à la main (revue v1) servent désormais au réglage : résultats "
+    "optimistes sur le jeu de développement",
+    "même modèle pour le rédacteur, l'agent de suffisance et le vérificateur (erreurs "
+    "corrélées possibles)",
+    "une seule passe ; déterminisme imparfait (même configuration, sorties parfois "
+    "différentes)",
     "dix cas construits pour le vérificateur = test de fumée, pas une mesure de fidélité",
     "jeu de dev : le ticket traité est exclu, mais ses doublons éventuels restent dans "
     "l'index (une issue sœur peut donner la réponse)",
-    "24 tickets, un seul passage : intervalles larges, résultats non déterministes",
+    "24 tickets : intervalles larges",
 )
 
 
@@ -87,12 +102,17 @@ def show_item(item: PipelineItem) -> None:
     for s in r.sources:
         print(f"     {s['sid']:<4}[{s['source_type']:<5}] {s['score']:.3f}  {s['title'][:70]}"
               f"\n          {s['url']}")
+    if r.sufficiency:
+        s = r.sufficiency
+        print(f"     suffisance : {s['sufficient']} (brut {s['raw_sufficient']}) ; "
+              f"{s['reason']} ; manque : {s['missing_information'] or 'rien'}")
     for d, v in zip(r.drafts, r.verifications + [None] * len(r.drafts), strict=False):
         print(f"     réponse {d['attempt']} ({len(d['answer'].split())} mots) : {d['answer']}")
         problems = [f"{p['reason']}({p['detail'][:60]})" for p in d["problems"]]
         if v:
             problems += [f"{p['reason']}({p['detail'][:60]})" for p in v["problems"]]
-            print(f"     vérification : sufficient={v['sufficient']} ; {v['reason']}")
+            print(f"     vérification : {v['reason']} ; demandes écartées : "
+                  f"{len(v['excluded_requests'])}")
         print(f"     problèmes : {problems or 'aucun'}")
 
 
@@ -143,6 +163,41 @@ def report(m: PipelineMetrics, items: list[PipelineItem]) -> None:
         print(f"  - {limit}")
 
 
+def report_assistant(m: AssistantMetrics) -> None:
+    def nums(numbers: list[int]) -> str:
+        return " ".join(f"#{n}" for n in numbers) or "—"
+
+    print("\nMode assistant : statuts (entiers)")
+    for status, count in m.statuses.items():
+        print(f"  {status:<21}{count:>3}")
+    print("\nStatuts croisés avec ton annotation « escalate »")
+    print(f"  {'':<21}{'escalade':>9}{'pas d’esc.':>11}")
+    for status in m.statuses:
+        print(f"  {status:<21}{m.statuses_by_annotation['escalate'][status]:>9}"
+              f"{m.statuses_by_annotation['answer'][status]:>11}")
+    print(f"  raisons de no_draft : {m.no_draft_reasons or 'aucune'}")
+    print(f"\nAlertes en code (brouillons avec au moins une alerte de cette raison, sur "
+          f"{m.drafts} brouillons)")
+    for reason, numbers in m.alerts_by_reason.items():
+        print(f"  {reason:<26}{len(numbers):>3}  {nums(numbers)}")
+    print(f"  au moins une alerte       {len(m.drafts_with_alerts):>3}  "
+          f"{nums(m.drafts_with_alerts)}")
+    print("\nAvis informatifs (ne bloquent rien)")
+    for key, numbers in m.sufficiency.items():
+        print(f"  suffisance {key:<17}{len(numbers):>3}  {nums(numbers)}")
+    for key, numbers in m.verifier.items():
+        print(f"  vérificateur {key:<15}{len(numbers):>3}  {nums(numbers)}")
+    print(f"\nTemps par ticket : médiane {m.latency_s['median']:.1f} s, moyenne "
+          f"{m.latency_s['mean']:.1f} s ; tokens par ticket : {m.input_tokens['mean']:.0f} en "
+          f"entrée, {m.output_tokens['mean']:.0f} en sortie (moyenne)")
+    for name, s in m.steps.items():
+        print(f"  {name:<12} ×{s['count']:<3} médiane {s['latency_s']:6.2f} s, "
+              f"{s['input_tokens']:6.0f} / {s['output_tokens']:4.0f} tokens")
+    print("\nLimites connues :")
+    for limit in LIMITS:
+        print(f"  - {limit}")
+
+
 def git_state() -> dict[str, object] | None:
     def git(*args: str) -> str:
         return subprocess.run(["git", *args], cwd=PROJECT_ROOT, capture_output=True,
@@ -161,9 +216,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--annotations", type=Path, default=EVAL_DIR / "dev_annotations.jsonl")
     parser.add_argument("--model", default=None, help="pipeline : LLM_MODEL, sinon qwen2.5:7b")
     parser.add_argument("--num-ctx", type=int, default=DEFAULT_NUM_CTX)
+    parser.add_argument("--mode", choices=("assistant", "filter"), default="assistant",
+                        help="assistant (défaut) : brouillon jamais bloqué par un LLM ; "
+                             "filter : mode de l'étape 7")
     parser.add_argument("--no-rewrite", action="store_true", help="requête = titre du ticket")
     parser.add_argument("--out-dir", type=Path, default=EVAL_DIR / "results")
     parser.add_argument("--review-dir", type=Path, default=DATA / "review")
+    parser.add_argument("--runs-dir", type=Path, default=DATA / "runs")
     parser.add_argument("--review-all", action="store_true",
                         help="écrit aussi data/review/…_all.md : chaque brouillon, même escaladé")
     parser.add_argument("--final", action="store_true",
@@ -199,44 +258,65 @@ def main(argv: list[str] | None = None) -> int:
     llm = OllamaClient(model=model, num_ctx=args.num_ctx)
     research = ResearchAgent(llm, open_retriever(), rewrite=not args.no_rewrite)
     agents = {"triage_agent": TriageAgent(triage_llm), "research_agent": research,
-              "answer_agent": AnswerAgent(llm), "verifier": VerifierAgent(llm)}
+              "answer_agent": AnswerAgent(llm), "sufficiency_agent": SufficiencyAgent(llm),
+              "verifier": VerifierAgent(llm)}
     hashes = prompt_hashes({name: load_prompt(name) for name in PROMPT_NAMES})
     if dataset == "eval":
         print("*** MESURE FINALE SUR LE JEU D'ÉVALUATION (--final) ***")
     print(f"Jeu {dataset} : {len(pairs)} tickets annotés ({ignored} ignorés) ; triage "
           f"{DEFAULT_MODEL}, pipeline {model}, num_ctx {args.num_ctx}, réécriture "
-          f"{'non' if args.no_rewrite else 'oui'}, prompts {hashes['combined'][:8]}")
+          f"{'non' if args.no_rewrite else 'oui'}, prompts {hashes['combined'][:8]}, "
+          f"mode {args.mode}")
 
     def process(ticket):  # le ticket traité est exclu de la recherche (règle CLAUDE.md)
-        return process_ticket(ticket, exclude_issues={ticket.number}, **agents)
+        return process_ticket(ticket, exclude_issues={ticket.number}, mode=args.mode,
+                              **agents)
 
     def progress(i: int, total: int, item: PipelineItem) -> None:
-        mark = "ok" if item.correct else "≠"
-        print(f"  [{i}/{total}] #{item.ticket.number} -> {item.result.decision} "
-              f"({item.result.reason}) {mark}  {item.result.total_latency_s:.0f} s",
-              file=sys.stderr)
+        r = item.result
+        outcome = r.status if r.mode == "assistant" else (
+            f"{r.decision} {'ok' if item.correct else '≠'}")
+        print(f"  [{i}/{total}] #{item.ticket.number} -> {outcome} ({r.reason})  "
+              f"{r.total_latency_s:.0f} s", file=sys.stderr)
 
     items = run_pipeline(pairs, process, progress)
-    metrics = compute_metrics(items)
-    report(metrics, items)
+    metrics: PipelineMetrics | AssistantMetrics
+    if args.mode == "assistant":
+        metrics = compute_assistant_metrics(items)
+        report_assistant(metrics)
+    else:
+        metrics = compute_metrics(items)
+        report(metrics, items)
 
     now = datetime.now().astimezone()
-    summary = build_summary(
-        items, metrics,
+    context = dict(
         date=now.isoformat(timespec="seconds"), dataset=dataset,
         candidates_file=args.candidates.name, annotations_file=args.annotations.name,
         annotations_sha256=file_sha256(args.annotations),
         triage_model=DEFAULT_MODEL, pipeline_model=model, num_ctx=args.num_ctx,
-        rewrite=not args.no_rewrite, prompt_sha256=hashes, git=git_state(),
+        rewrite=not args.no_rewrite, mode=args.mode, prompt_sha256=hashes, git=git_state(),
         limits=list(LIMITS),
     )
+    summary = build_summary(items, metrics, **context)
     stamp = f"{now:%Y%m%d-%H%M}"
     out = args.out_dir / f"pipeline_{dataset}_{stamp}_{hashes['combined'][:8]}.json"
     args.out_dir.mkdir(parents=True, exist_ok=True)
     write_json_atomic(out, summary)
+    run_file = args.runs_dir / out.name  # même nom, AVEC texte, ignoré par Git
+    args.runs_dir.mkdir(parents=True, exist_ok=True)
+    write_json_atomic(run_file, build_run(items, **context))
+    print(f"\nRésumé (sans texte) : {out.relative_to(PROJECT_ROOT)}")
+    print(f"Résultats complets (avec texte, ignorés par Git) : "
+          f"{run_file.relative_to(PROJECT_ROOT)}")
+    if args.mode == "assistant":
+        review = args.review_dir / f"pipeline_{dataset}_{stamp}_assistant.md"
+        drafted = write_review_all(review, items,
+                                   f"Revue des brouillons (mode assistant) — jeu {dataset}, "
+                                   f"{stamp}")
+        print(f"Revue des brouillons ({drafted} tickets) : {review.relative_to(PROJECT_ROOT)}")
+        return 0
     review = args.review_dir / f"pipeline_{dataset}_{stamp}.md"
     answered = write_review(review, items, f"Revue des réponses — jeu {dataset}, {stamp}")
-    print(f"\nRésumé (sans texte) : {out.relative_to(PROJECT_ROOT)}")
     print(f"Revue manuelle ({answered} réponses) : {review.relative_to(PROJECT_ROOT)}")
     if args.review_all:
         review_all = args.review_dir / f"pipeline_{dataset}_{stamp}_all.md"

@@ -11,7 +11,9 @@ from agent_support.annotation import Annotation
 from agent_support.pipeline import PipelineResult, StepUsage
 from agent_support.pipeline_eval import (
     PipelineItem,
+    build_run,
     build_summary,
+    compute_assistant_metrics,
     compute_metrics,
     run_pipeline,
     write_review,
@@ -125,14 +127,17 @@ def review_items() -> list[PipelineItem]:
         {"attempt": 2, "answer": "DRAFT-TWO", "cited_source_ids": ["S1"], "problems": []},
     ]
     revised.result.verifications = [
-        {"attempt": n, "sufficient": True, "reason": f"VERIFIER-REASON-{n}",
+        {"attempt": n, "called": True, "excluded_requests": [f"REQUEST-{n}?"],
+         "reason": f"VERIFIER-REASON-{n}",
          "claims": [{"claim": f"CLAIM-{n}", "source_id": "S1", "supported": False}],
          "problems": [{"reason": "unsupported_claim", "detail": f"CLAIM-{n}"}]}
         for n in (1, 2)
     ]
     answered = item(11, True, "answer", "verified")
-    answered.result.verifications = [{"attempt": 1, "sufficient": True, "reason": "OK-REASON",
-                                      "claims": [], "problems": []}]
+    revised.result.sufficiency = {"missing_information": ["MISSING-INFO"], "sufficient": True,
+                                  "raw_sufficient": True, "reason": "SUFF-REASON"}
+    answered.result.verifications = [{"attempt": 1, "called": True, "excluded_requests": [],
+                                      "reason": "OK-REASON", "claims": [], "problems": []}]
     p0 = item(12, True, "escalate", "p0_priority")  # aucun brouillon
     return [revised, answered, p0]
 
@@ -167,6 +172,83 @@ def test_review_all_puts_system_verdicts_only_after_separator(tmp_path):
     assert sep
     for verdict in ("VERIFIER-REASON-1", "VERIFIER-REASON-2", "CLAIM-1", "OK-REASON",
                     "unresolved_problems", "verified", "TRIAGE-TYPE", "CHECK-DETAIL",
-                    "sufficient=", "NON soutenue", "Décision"):
+                    "sufficient=", "NON soutenue", "Décision", "SUFF-REASON", "MISSING-INFO",
+                    "REQUEST-1?"):
         assert verdict not in top, verdict
         assert verdict in bottom, verdict
+
+
+def test_full_run_keeps_text_but_summary_does_not():
+    items = make_items()
+    run = json.dumps(build_run(items, model="m"), ensure_ascii=False)
+    assert "TICKET-TITLE-1" in run and "ANSWER-TEXT" in run and "SOURCE-TEXT" in run
+    summary = json.dumps(build_summary(items, compute_metrics(items)), ensure_ascii=False)
+    assert "TICKET-TITLE" not in summary and "ANSWER-TEXT" not in summary
+
+
+# --- mode assistant ---------------------------------------------------------------------------
+
+
+def assisted(number, escalate_expected, status, reason=None, alerts=(), sufficiency=True,
+             verifier="ok") -> PipelineItem:
+    r = result(number, "escalate", reason or status)
+    r.mode, r.status = "assistant", status
+    if status != "no_draft":
+        r.drafts = [{"attempt": 1, "answer": "ANSWER-TEXT", "cited_source_ids": ["S1"],
+                     "problems": [{"reason": a, "detail": "DETAIL-TEXT"} for a in alerts]}]
+        r.sufficiency = ({"unavailable": True, "error_type": "LLMError", "message": "MSG"}
+                         if sufficiency is None else
+                         {"missing_information": [], "sufficient": sufficiency,
+                          "raw_sufficient": sufficiency, "reason": "SUFF-REASON"})
+        r.verifications = [
+            {"attempt": 1, "unavailable": True, "error_type": "LLMError", "message": "MSG"}
+            if verifier is None else
+            {"attempt": 1, "called": True, "excluded_requests": [], "reason": "V-REASON",
+             "claims": [], "problems": [{"reason": "unsupported_claim", "detail": "C"}]
+             if verifier == "bad" else []}]
+    ticket = Ticket(number, f"TICKET-TITLE-{number}", "TICKET-BODY")
+    return PipelineItem(ticket, Annotation(number, "bug", 2, escalate=escalate_expected), r)
+
+
+def assistant_items() -> list[PipelineItem]:
+    return [
+        assisted(1, False, "draft_ready"),
+        assisted(2, False, "draft_with_warnings", alerts=["ungrounded_env_var",
+                                                          "ungrounded_code"], verifier="bad"),
+        assisted(3, True, "draft_with_warnings", alerts=["ungrounded_env_var"],
+                 sufficiency=False),
+        assisted(4, True, "draft_ready", sufficiency=None, verifier=None),
+        assisted(5, True, "no_draft", reason="p0_priority"),
+    ]
+
+
+def test_assistant_metrics_on_hand_computed_case():
+    m = compute_assistant_metrics(assistant_items())
+    assert m.statuses == {"no_draft": 1, "draft_ready": 2, "draft_with_warnings": 2}
+    assert m.statuses_by_annotation == {
+        "escalate": {"no_draft": 1, "draft_ready": 1, "draft_with_warnings": 1},
+        "answer": {"no_draft": 0, "draft_ready": 1, "draft_with_warnings": 1}}
+    assert m.no_draft_reasons == {"p0_priority": 1} and m.drafts == 4
+    assert m.drafts_with_alerts == [2, 3]
+    assert m.alerts_by_reason == {"ungrounded_code": [2], "ungrounded_env_var": [2, 3]}
+    assert m.sufficiency == {"sufficient": [1, 2], "not_sufficient": [3], "unavailable": [4]}
+    assert m.verifier == {"unsupported_claim": [2], "no_problem": [1, 3], "unavailable": [4]}
+
+
+def test_assistant_summary_has_no_text():
+    items = assistant_items()
+    text = json.dumps(build_summary(items, compute_assistant_metrics(items)),
+                      ensure_ascii=False)
+    for secret in ("TICKET-TITLE", "ANSWER-TEXT", "DETAIL-TEXT", "SUFF-REASON", "V-REASON",
+                   "MSG"):
+        assert secret not in text, secret
+
+
+def test_assistant_review_file_shows_status_only_after_separator(tmp_path):
+    path = tmp_path / "assistant.md"
+    assert write_review_all(path, assistant_items(), "Revue") == 4
+    text = path.read_text(encoding="utf-8")
+    top, sep, bottom = text.partition("\n---\n")
+    assert sep and "#5 (p0_priority)" in top and "## #5" not in text
+    for verdict in ("draft_with_warnings", "DETAIL-TEXT", "SUFF-REASON", "indisponible"):
+        assert verdict not in top and verdict in bottom, verdict

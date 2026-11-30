@@ -8,6 +8,8 @@ rappels, exactitude équilibrée). La référence est ton annotation « escalate
 - Résumé JSON sans texte (PipelineResult.to_dict(include_text=False)).
 - Fichier de revue Markdown (réponses données, sources, cases à cocher) : dans
   data/review/, ignoré par Git ; rien n'en va dans le JSON.
+- Résultats complets avec texte (build_run) : dans data/runs/, ignoré par Git, pour
+  pouvoir rejouer une étape sans relancer toute la mesure.
 """
 
 from __future__ import annotations
@@ -18,6 +20,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from agent_support.agents.escalation import ASSISTANT_STATUSES
 from agent_support.agents.triage import Ticket
 from agent_support.annotation import Annotation
 from agent_support.pipeline import PipelineResult
@@ -34,7 +37,8 @@ from agent_support.triage_eval import (
 DECISIONS = ("answer", "escalate")
 PROMPT_NAMES = (
     "triage_system", "triage_user", "research_system", "research_user", "answer_system",
-    "answer_user", "answer_revision_user", "verifier_system", "verifier_user",
+    "answer_user", "answer_revision_user", "sufficiency_system", "sufficiency_user",
+    "verifier_system", "verifier_user",
 )
 
 
@@ -160,8 +164,73 @@ def compute_metrics(items: Sequence[PipelineItem]) -> PipelineMetrics:
     )
 
 
+@dataclass(frozen=True)
+class AssistantMetrics:
+    """Mode assistant : pas de décision répondre / escalader, des statuts et des avis."""
+
+    n: int
+    statuses: dict[str, int]
+    statuses_by_annotation: dict[str, dict[str, int]]  # escalade notée oui / non -> statuts
+    no_draft_reasons: dict[str, int]
+    drafts: int
+    drafts_with_alerts: list[int]
+    alerts_by_reason: dict[str, list[int]]  # raison -> tickets (au moins une alerte)
+    sufficiency: dict[str, list[int]]  # sufficient / not_sufficient / unavailable
+    verifier: dict[str, list[int]]  # unsupported_claim / no_problem / unavailable
+    latency_s: dict[str, float]
+    input_tokens: dict[str, float]
+    output_tokens: dict[str, float]
+    steps: dict[str, dict[str, float]]
+
+    def to_dict(self) -> dict[str, Any]:
+        return {k: getattr(self, k) for k in self.__dataclass_fields__}
+
+
+def compute_assistant_metrics(items: Sequence[PipelineItem]) -> AssistantMetrics:
+    if not items:
+        raise ValueError("aucun ticket mesuré")
+    statuses = {s: 0 for s in ASSISTANT_STATUSES}
+    by_annotation = {k: {s: 0 for s in ASSISTANT_STATUSES} for k in ("escalate", "answer")}
+    no_draft: dict[str, int] = {}
+    alerts: dict[str, list[int]] = {}
+    suff: dict[str, list[int]] = {"sufficient": [], "not_sufficient": [], "unavailable": []}
+    verif: dict[str, list[int]] = {"unsupported_claim": [], "no_problem": [], "unavailable": []}
+    drafted = []
+    for item in items:
+        r, n = item.result, item.ticket.number
+        status = r.status or "no_draft"
+        statuses[status] += 1
+        by_annotation[expected_decision(item.expected)][status] += 1
+        if status == "no_draft":
+            no_draft[r.reason] = no_draft.get(r.reason, 0) + 1
+            continue
+        drafted.append(item)
+        for reason in sorted({p["reason"] for d in r.drafts for p in d["problems"]}):
+            alerts.setdefault(reason, []).append(n)
+        s = r.sufficiency or {"unavailable": True}
+        key = ("unavailable" if s.get("unavailable")
+               else "sufficient" if s["sufficient"] else "not_sufficient")
+        suff[key].append(n)
+        v = r.verifications[-1] if r.verifications else {"unavailable": True}
+        key = ("unavailable" if v.get("unavailable")
+               else "unsupported_claim" if any(p["reason"] == "unsupported_claim"
+                                               for p in v["problems"]) else "no_problem")
+        verif[key].append(n)
+    base = compute_metrics(items)  # temps et tokens : même calcul que le mode filter
+    return AssistantMetrics(
+        n=len(items), statuses=statuses, statuses_by_annotation=by_annotation,
+        no_draft_reasons=dict(sorted(no_draft.items())), drafts=len(drafted),
+        drafts_with_alerts=[i.ticket.number for i in drafted
+                            if i.result.status == "draft_with_warnings"],
+        alerts_by_reason=dict(sorted(alerts.items())), sufficiency=suff, verifier=verif,
+        latency_s=base.latency_s, input_tokens=base.input_tokens,
+        output_tokens=base.output_tokens, steps=base.steps,
+    )
+
+
 def build_summary(
-    items: Sequence[PipelineItem], metrics: PipelineMetrics, **context: Any
+    items: Sequence[PipelineItem], metrics: PipelineMetrics | AssistantMetrics,
+    **context: Any
 ) -> dict[str, Any]:
     """Résumé versionnable : contexte, métriques, et par ticket des étiquettes seulement."""
     return {
@@ -170,6 +239,19 @@ def build_summary(
         "tickets": [
             {"number": i.ticket.number, "expected_escalate": i.expected.escalate,
              "correct": i.correct, **i.result.to_dict(include_text=False)}
+            for i in items
+        ],
+    }
+
+
+def build_run(items: Sequence[PipelineItem], **context: Any) -> dict[str, Any]:
+    """Résultats complets AVEC texte (data/runs/, ignoré par Git) : jamais versionnés."""
+    return {
+        **context,
+        "tickets": [
+            {"number": i.ticket.number, "title": i.ticket.title,
+             "expected_escalate": i.expected.escalate, "correct": i.correct,
+             **i.result.to_dict(include_text=True)}
             for i in items
         ],
     }
@@ -239,16 +321,27 @@ def write_review_all(path: Path, items: Sequence[PipelineItem], title: str) -> i
     for item in drafted:
         r = item.result
         tri = f"{r.triage['type']} {r.triage['priority']}" if r.triage else "?"
-        lines += [f"## #{item.ticket.number}", "",
-                  f"Décision : {r.decision} ({r.reason}) ; triage : {tri}", ""]
+        decision = (f"Statut : {r.status}" if r.mode == "assistant"
+                    else f"Décision : {r.decision} ({r.reason})")
+        lines += [f"## #{item.ticket.number}", "", f"{decision} ; triage : {tri}", ""]
+        if r.sufficiency and r.sufficiency.get("unavailable"):
+            lines += ["- Suffisance : indisponible (erreur LLM)"]
+        elif r.sufficiency:
+            s = r.sufficiency
+            lines += [f"- Suffisance : sufficient={s['sufficient']} (brut "
+                      f"{s['raw_sufficient']}) ; {s['reason']}"]
+            lines += [f"  - manque : {m}" for m in s["missing_information"]]
         for d in r.drafts:
             checks = [f"{p['reason']}({p['detail']})" if p["detail"] else p["reason"]
                       for p in d["problems"]]
             lines += [f"- Contrôles en code, brouillon {d['attempt']} : "
                       f"{', '.join(checks) or 'aucun problème'}"]
         for v in r.verifications:
-            lines += [f"- Vérification {v['attempt']} : sufficient={v['sufficient']} ; "
-                      f"{v['reason']}"]
+            if v.get("unavailable"):
+                lines += [f"- Vérification {v['attempt']} : indisponible (erreur LLM)"]
+                continue
+            lines += [f"- Vérification {v['attempt']} : {v['reason']}"]
+            lines += [f"  - demande écartée : {q}" for q in v["excluded_requests"]]
             lines += [f"  - [{c['source_id'] or 'aucune'}] "
                       f"{'soutenue' if c['supported'] else 'NON soutenue'} : {c['claim']}"
                       for c in v["claims"]]

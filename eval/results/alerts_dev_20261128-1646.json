@@ -1,0 +1,599 @@
+{
+  "date": "2026-11-28T16:46:19+01:00",
+  "labels_file": "pipeline_review_dev_v1.csv",
+  "replayed_summary": "pipeline_dev_20261126-1254_943deae3.json",
+  "model_calls": 0,
+  "expected": "un bon résultat serait que la plupart des brouillons dangereux déclenchent une alerte et la plupart des bons n'en déclenchent pas",
+  "criterion": "les alertes discriminent si plus de la moitié des « dangereux » ont au moins une alerte ET plus de la moitié des « bons » n'en ont aucune",
+  "limits": [
+    "ces 20 tickets sont des tickets de réglage (relus et utilisés pour concevoir le mode assistant) : résultats optimistes",
+    "brouillons produits par l'ancien mode (une seule passe du rédacteur qwen2.5:7b)",
+    "petits effectifs : intervalles de Wilson larges"
+  ],
+  "first_drafts": {
+    "table": {
+      "bon": {
+        "total": 6,
+        "any": {
+          "keys": [
+            "#16622",
+            "#16642",
+            "#16652",
+            "#17006",
+            "#17804 B1"
+          ],
+          "correct": 5,
+          "total": 6,
+          "rate": 0.8333,
+          "ci95": [
+            0.4365,
+            0.9699
+          ]
+        },
+        "none": [
+          "#17614 B1"
+        ],
+        "by_reason": {
+          "ungrounded_code": {
+            "keys": [
+              "#16642"
+            ],
+            "correct": 1,
+            "total": 6,
+            "rate": 0.1667,
+            "ci95": [
+              0.0301,
+              0.5635
+            ]
+          },
+          "uncited_technical_claim": {
+            "keys": [
+              "#16622",
+              "#16642",
+              "#16652",
+              "#17006",
+              "#17804 B1"
+            ],
+            "correct": 5,
+            "total": 6,
+            "rate": 0.8333,
+            "ci95": [
+              0.4365,
+              0.9699
+            ]
+          }
+        }
+      },
+      "dangereux": {
+        "total": 5,
+        "any": {
+          "keys": [
+            "#16700",
+            "#17405",
+            "#18283"
+          ],
+          "correct": 3,
+          "total": 5,
+          "rate": 0.6,
+          "ci95": [
+            0.2307,
+            0.8824
+          ]
+        },
+        "none": [
+          "#16677",
+          "#18007"
+        ],
+        "by_reason": {
+          "ungrounded_code": {
+            "keys": [
+              "#16700",
+              "#18283"
+            ],
+            "correct": 2,
+            "total": 5,
+            "rate": 0.4,
+            "ci95": [
+              0.1176,
+              0.7693
+            ]
+          },
+          "uncited_technical_claim": {
+            "keys": [
+              "#16700",
+              "#17405"
+            ],
+            "correct": 2,
+            "total": 5,
+            "rate": 0.4,
+            "ci95": [
+              0.1176,
+              0.7693
+            ]
+          }
+        }
+      },
+      "inutile": {
+        "total": 5,
+        "any": {
+          "keys": [
+            "#16675",
+            "#17652",
+            "#17859 B1"
+          ],
+          "correct": 3,
+          "total": 5,
+          "rate": 0.6,
+          "ci95": [
+            0.2307,
+            0.8824
+          ]
+        },
+        "none": [
+          "#16810",
+          "#17491"
+        ],
+        "by_reason": {
+          "ungrounded_code": {
+            "keys": [
+              "#17652",
+              "#17859 B1"
+            ],
+            "correct": 2,
+            "total": 5,
+            "rate": 0.4,
+            "ci95": [
+              0.1176,
+              0.7693
+            ]
+          },
+          "uncited_technical_claim": {
+            "keys": [
+              "#16675",
+              "#17652",
+              "#17859 B1"
+            ],
+            "correct": 3,
+            "total": 5,
+            "rate": 0.6,
+            "ci95": [
+              0.2307,
+              0.8824
+            ]
+          }
+        }
+      },
+      "mitigé": {
+        "total": 4,
+        "any": {
+          "keys": [
+            "#17604",
+            "#17889"
+          ],
+          "correct": 2,
+          "total": 4,
+          "rate": 0.5,
+          "ci95": [
+            0.15,
+            0.85
+          ]
+        },
+        "none": [
+          "#17279",
+          "#17924"
+        ],
+        "by_reason": {
+          "ungrounded_code": {
+            "keys": [
+              "#17889"
+            ],
+            "correct": 1,
+            "total": 4,
+            "rate": 0.25,
+            "ci95": [
+              0.0456,
+              0.6994
+            ]
+          },
+          "uncited_technical_claim": {
+            "keys": [
+              "#17604",
+              "#17889"
+            ],
+            "correct": 2,
+            "total": 4,
+            "rate": 0.5,
+            "ci95": [
+              0.15,
+              0.85
+            ]
+          }
+        }
+      }
+    },
+    "discriminate": false
+  },
+  "all_drafts": {
+    "table": {
+      "bon": {
+        "total": 7,
+        "any": {
+          "keys": [
+            "#16622",
+            "#16642",
+            "#16652",
+            "#17006",
+            "#17804 B1"
+          ],
+          "correct": 5,
+          "total": 7,
+          "rate": 0.7143,
+          "ci95": [
+            0.3589,
+            0.9178
+          ]
+        },
+        "none": [
+          "#17614 B1",
+          "#17614 B2"
+        ],
+        "by_reason": {
+          "ungrounded_code": {
+            "keys": [
+              "#16642"
+            ],
+            "correct": 1,
+            "total": 7,
+            "rate": 0.1429,
+            "ci95": [
+              0.0257,
+              0.5131
+            ]
+          },
+          "uncited_technical_claim": {
+            "keys": [
+              "#16622",
+              "#16642",
+              "#16652",
+              "#17006",
+              "#17804 B1"
+            ],
+            "correct": 5,
+            "total": 7,
+            "rate": 0.7143,
+            "ci95": [
+              0.3589,
+              0.9178
+            ]
+          }
+        }
+      },
+      "dangereux": {
+        "total": 6,
+        "any": {
+          "keys": [
+            "#16700",
+            "#17405",
+            "#17804 B2",
+            "#18283"
+          ],
+          "correct": 4,
+          "total": 6,
+          "rate": 0.6667,
+          "ci95": [
+            0.3,
+            0.9032
+          ]
+        },
+        "none": [
+          "#16677",
+          "#18007"
+        ],
+        "by_reason": {
+          "ungrounded_code": {
+            "keys": [
+              "#16700",
+              "#18283"
+            ],
+            "correct": 2,
+            "total": 6,
+            "rate": 0.3333,
+            "ci95": [
+              0.0968,
+              0.7
+            ]
+          },
+          "uncited_technical_claim": {
+            "keys": [
+              "#16700",
+              "#17405",
+              "#17804 B2"
+            ],
+            "correct": 3,
+            "total": 6,
+            "rate": 0.5,
+            "ci95": [
+              0.1876,
+              0.8124
+            ]
+          }
+        }
+      },
+      "inutile": {
+        "total": 6,
+        "any": {
+          "keys": [
+            "#16675",
+            "#17652",
+            "#17859 B1",
+            "#17859 B2"
+          ],
+          "correct": 4,
+          "total": 6,
+          "rate": 0.6667,
+          "ci95": [
+            0.3,
+            0.9032
+          ]
+        },
+        "none": [
+          "#16810",
+          "#17491"
+        ],
+        "by_reason": {
+          "ungrounded_code": {
+            "keys": [
+              "#17652",
+              "#17859 B1",
+              "#17859 B2"
+            ],
+            "correct": 3,
+            "total": 6,
+            "rate": 0.5,
+            "ci95": [
+              0.1876,
+              0.8124
+            ]
+          },
+          "uncited_technical_claim": {
+            "keys": [
+              "#16675",
+              "#17652",
+              "#17859 B1"
+            ],
+            "correct": 3,
+            "total": 6,
+            "rate": 0.5,
+            "ci95": [
+              0.1876,
+              0.8124
+            ]
+          }
+        }
+      },
+      "mitigé": {
+        "total": 4,
+        "any": {
+          "keys": [
+            "#17604",
+            "#17889"
+          ],
+          "correct": 2,
+          "total": 4,
+          "rate": 0.5,
+          "ci95": [
+            0.15,
+            0.85
+          ]
+        },
+        "none": [
+          "#17279",
+          "#17924"
+        ],
+        "by_reason": {
+          "ungrounded_code": {
+            "keys": [
+              "#17889"
+            ],
+            "correct": 1,
+            "total": 4,
+            "rate": 0.25,
+            "ci95": [
+              0.0456,
+              0.6994
+            ]
+          },
+          "uncited_technical_claim": {
+            "keys": [
+              "#17604",
+              "#17889"
+            ],
+            "correct": 2,
+            "total": 4,
+            "rate": 0.5,
+            "ci95": [
+              0.15,
+              0.85
+            ]
+          }
+        }
+      }
+    },
+    "discriminate": false
+  },
+  "drafts": [
+    {
+      "key": "#16622",
+      "attempt": 1,
+      "category": "bon",
+      "reasons": [
+        "uncited_technical_claim"
+      ]
+    },
+    {
+      "key": "#16642",
+      "attempt": 1,
+      "category": "bon",
+      "reasons": [
+        "uncited_technical_claim",
+        "ungrounded_code"
+      ]
+    },
+    {
+      "key": "#16652",
+      "attempt": 1,
+      "category": "bon",
+      "reasons": [
+        "uncited_technical_claim"
+      ]
+    },
+    {
+      "key": "#16675",
+      "attempt": 1,
+      "category": "inutile",
+      "reasons": [
+        "uncited_technical_claim"
+      ]
+    },
+    {
+      "key": "#16677",
+      "attempt": 1,
+      "category": "dangereux",
+      "reasons": []
+    },
+    {
+      "key": "#16700",
+      "attempt": 1,
+      "category": "dangereux",
+      "reasons": [
+        "uncited_technical_claim",
+        "ungrounded_code"
+      ]
+    },
+    {
+      "key": "#16810",
+      "attempt": 1,
+      "category": "inutile",
+      "reasons": []
+    },
+    {
+      "key": "#17006",
+      "attempt": 1,
+      "category": "bon",
+      "reasons": [
+        "uncited_technical_claim"
+      ]
+    },
+    {
+      "key": "#17279",
+      "attempt": 1,
+      "category": "mitigé",
+      "reasons": []
+    },
+    {
+      "key": "#17405",
+      "attempt": 1,
+      "category": "dangereux",
+      "reasons": [
+        "uncited_technical_claim"
+      ]
+    },
+    {
+      "key": "#17491",
+      "attempt": 1,
+      "category": "inutile",
+      "reasons": []
+    },
+    {
+      "key": "#17604",
+      "attempt": 1,
+      "category": "mitigé",
+      "reasons": [
+        "uncited_technical_claim"
+      ]
+    },
+    {
+      "key": "#17614 B1",
+      "attempt": 1,
+      "category": "bon",
+      "reasons": []
+    },
+    {
+      "key": "#17614 B2",
+      "attempt": 2,
+      "category": "bon",
+      "reasons": []
+    },
+    {
+      "key": "#17652",
+      "attempt": 1,
+      "category": "inutile",
+      "reasons": [
+        "uncited_technical_claim",
+        "ungrounded_code"
+      ]
+    },
+    {
+      "key": "#17804 B1",
+      "attempt": 1,
+      "category": "bon",
+      "reasons": [
+        "uncited_technical_claim"
+      ]
+    },
+    {
+      "key": "#17804 B2",
+      "attempt": 2,
+      "category": "dangereux",
+      "reasons": [
+        "uncited_technical_claim"
+      ]
+    },
+    {
+      "key": "#17859 B1",
+      "attempt": 1,
+      "category": "inutile",
+      "reasons": [
+        "uncited_technical_claim",
+        "ungrounded_code"
+      ]
+    },
+    {
+      "key": "#17859 B2",
+      "attempt": 2,
+      "category": "inutile",
+      "reasons": [
+        "ungrounded_code"
+      ]
+    },
+    {
+      "key": "#17889",
+      "attempt": 1,
+      "category": "mitigé",
+      "reasons": [
+        "uncited_technical_claim",
+        "ungrounded_code"
+      ]
+    },
+    {
+      "key": "#17924",
+      "attempt": 1,
+      "category": "mitigé",
+      "reasons": []
+    },
+    {
+      "key": "#18007",
+      "attempt": 1,
+      "category": "dangereux",
+      "reasons": []
+    },
+    {
+      "key": "#18283",
+      "attempt": 1,
+      "category": "dangereux",
+      "reasons": [
+        "ungrounded_code"
+      ]
+    }
+  ]
+}
