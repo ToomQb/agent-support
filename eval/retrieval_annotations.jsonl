@@ -1,0 +1,40 @@
+{"number": 16576, "pages": [{"page": "docs/gpu.mdx", "level": "p"}, {"page": "docs/windows.mdx", "level": "p"}, {"page": "docs/troubleshooting.mdx", "level": "p"}], "none": false, "note": "docs/gpu.mdx et docs/windows.mdx documentent le conflit multi-GPU iGPU/dGPU instable sous Windows (désactivation Vulkan / sélection GPU) ; docs/troubleshooting.mdx couvre les logs."}
+{"number": 16606, "pages": [], "none": true, "note": "Cas mal élucidé sous Windows (faute de frappe \"olama\" / fenêtre qui clignote) ; pas de réponse directe dans la doc."}
+{"number": 16620, "pages": [], "none": true, "note": "Régression de compilation CUDA (architecture sm_86 / 860 manquante) corrigée via PR #16834 ; non documentée."}
+{"number": 16636, "pages": [], "none": true, "note": "Résolu via OLLAMA_IGPU_ENABLE=1, variable non documentée."}
+{"number": 16674, "pages": [], "none": true, "note": "Demande d'évolution du décodage contraint (dépend de llama.cpp) ; comportement interne non documenté."}
+{"number": 16690, "pages": [], "none": true, "note": "Résolu via OLLAMA_IGPU_ENABLE=1 dans systemd, variable non documentée."}
+{"number": 16754, "pages": [{"page": "docs/development.md", "level": "p"}], "none": false, "note": "Build natif documenté (docs/development.md), mais pas la régression v0.30.x spécifique Pascal / Flash Attention."}
+{"number": 16762, "pages": [], "none": true, "note": "Hors-sujet (présentation d'un projet communautaire tiers) ; redirigé vers une PR sur README.md ou Discord."}
+{"number": 16828, "pages": [{"page": "docs/context-length.mdx", "level": "p"}], "none": false, "note": "docs/context-length.mdx explique le réglage et la vérification du context length, mais pas le plafonnement silencieux au maximum GGUF du modèle."}
+{"number": 16848, "pages": [], "none": true, "note": "Fermé en doublon ; aucune option Modelfile pour think (contournement via TEMPLATE non documenté)."}
+{"number": 16936, "pages": [], "none": true, "note": "Pas de doc sur RENDERER/PARSER dans Modelfile ni sur le cas thinking d'un GGUF HF importé."}
+{"number": 16945, "pages": [], "none": true, "note": "Comportement spécifique à qwen3-vl:8b (non hybride, nécessite qwen3-vl:8b-instruct) non documenté."}
+{"number": 16951, "pages": [{"page": "docs/gpu.mdx", "level": "c"}, {"page": "docs/troubleshooting.mdx", "level": "p"}], "none": false, "note": "docs/gpu.mdx indique le pilote NVIDIA minimum (550+ / 570+ pour GTX 1070) ; docs/troubleshooting.mdx couvre les logs serveur Windows."}
+{"number": 17065, "pages": [], "none": true, "note": "Bug corrigé par mise à jour / fusion des PR de support vision MLX"}
+{"number": 17290, "pages": [{"page": "docs/development.md", "level": "c"}, {"page": "docs/troubleshooting.mdx", "level": "p"}], "none": false, "note": "docs/gpu.mdx spécifie le pilote NVIDIA minimum (550+ / 570+ pour compute capability 6.1) ; docs/troubleshooting.mdx couvre le diagnostic GPU via OLLAMA_DEBUG."}
+{"number": 17350, "pages": [{"page": "docs/gpu.mdx", "level": "p"}], "none": false, "note": "Fermé en doublon ; docs/gpu.mdx liste gfx1151 et documente le support Vulkan AMD, mais pas le bug VRAM ROCm."}
+{"number": 17620, "pages": [], "none": true, "note": "Fermé en doublon ; renvoi vers un dépôt externe (IPEX-Ollama), aucune page de doc."}
+{"number": 17750, "pages": [], "none": true, "note": "Bug logiciel de gestion du rôle \"developer\" sur /v1/responses pour qwen3.8:27b-mlx, corrigé dans une version ultérieure."}
+{"number": 17756, "pages": [{"page": "docs/cloud/api.mdx", "level": "c"}, {"page": "docs/api/introduction.mdx", "level": "p"}], "none": false, "note": "L'endpoint officiel [https://ollama.com/api](https://ollama.com/api) est clairement documenté dans docs/cloud/api.mdx (24) et docs/api/introduction.mdx (9)."}
+{"number": 17771, "pages": [], "none": true, "note": "promotion d'un outil tiers, sans question ; fermé comme doublon ; rien à chercher dans la doc"}
+{"number": 17785, "pages": [{"page": "docs/api/openai-compatibility.mdx", "level": "c"}], "none": false, "note": "reasoning_effort documenté dans docs/api/openai-compatibility.mdx (page 10) ; extra_body non supporté."}
+{"number": 17788, "pages": [{"page": "docs/troubleshooting.mdx", "level": "p"}], "none": false, "note": "docs/troubleshooting.mdx explique où trouver les logs serveur et déboguer l'init GPU NVIDIA, sans résoudre le crash pilote au rechargement."}
+{"number": 17818, "pages": [{"page": "docs/cloud/models.mdx", "level": "c"}], "none": false, "note": "Endpoint curl [https://ollama.com/api/tags](https://ollama.com/api/tags) directement documenté dans docs/cloud/models.mdx (page 27)."}
+{"number": 17884, "pages": [], "none": true, "note": "Cause externe (bouteille MLX Homebrew compilée sans noyaux NAX), non documentée."}
+{"number": 17893, "pages": [], "none": true, "note": "fonction temporairement retirée dans une version, solution : revenir à une version antérieure ; information de notes de version, pas dans la doc"}
+{"number": 17937, "pages": [], "none": true, "note": "Résolu via PARSER qwen3.5 et RENDERER qwen3.5 ; contournement spécifique non documenté."}
+{"number": 17986, "pages": [], "none": true, "note": "Incident transitoire macOS Metal (MTLCompilerService), résolu par redémarrage et non documenté."}
+{"number": 18099, "pages": [], "none": true, "note": "Résolu via LLAMA_ARG_CACHE_RAM=0, variable non documentée."}
+{"number": 18210, "pages": [], "none": true, "note": "OLLAMA_DEBUG_LOG_REQUESTS non documenté ; clôturé par le mainteneur sans ajout de contrôle de rétention ou masquage."}
+{"number": 18218, "pages": [], "none": true, "note": "Rapport de régression Intel iGPU Windows non reproduit (not_planned) ; OLLAMA_IGPU_ENABLE non documenté."}
+{"number": 18225, "pages": [], "none": true, "note": "Clôturé en not_planned sans cause ni solution identifiée ; troubleshooting.mdx ne donne que les logs."}
+{"number": 18267, "pages": [], "none": true, "note": "Comportement interne du cache KV / snapshots 8k du runner MLX, non configurable ni documenté."}
+{"number": 18342, "pages": [{"page": "docs/integrations/deepseek-harness.mdx", "level": "p"}], "none": false, "note": "Emplacement ~/.ollama/launch/ illustré pour dsh dans deepseek-harness.mdx (page 44), mais pas de commande dump ni de doc sur muse."}
+{"number": 18344, "pages": [], "none": true, "note": "Rétracté par l'auteur (erreur lsof sans -a, non reproduit) ; aucune page de doc pertinente."}
+{"number": 18387, "pages": [], "none": true, "note": "Bug corrigé par un PR (#18374) dans la prochaine version ; aucune page de doc."}
+{"number": 18429, "pages": [], "none": true, "note": "Demande de fonctionnalités natives (mode agent, --dir, Microsoft Store) rejetée (not_planned) ; l'usage d'un agent de code externe est documenté dans docs/integrations/index.mdx."}
+{"number": 18474, "pages": [{"page": "docs/context-length.mdx", "level": "p"}, {"page": "docs/integrations/claude-desktop.mdx", "level": "p"}], "none": false, "note": "docs/context-length.mdx recommande >=64k tokens pour les agents/outils et explique comment régler la taille de contexte ; docs/integrations/claude-desktop.mdx couvre la configuration Claude Desktop"}
+{"number": 18522, "pages": [], "none": true, "note": "Abort interne CUDA (ADD_ID / ggml_abort) sur tenseurs MXFP4 ; non documenté."}
+{"number": 18526, "pages": [], "none": true, "note": "régression de version sur le pull depuis Hugging Face ; contournements : option insecure ou version antérieure ; non expliqués dans la doc"}
+{"number": 18642, "pages": [], "none": true, "note": "bug CUDA sur une architecture MoE ; résolu par une mise à jour ; contournement possible en désactivant flash attention, rien d'équivalent dans la doc"}
