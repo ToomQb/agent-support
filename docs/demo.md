@@ -56,13 +56,7 @@ La page s'ouvre sur http://localhost:8501.
 - **P0 et demandes de fonctionnalité** : la page affiche « Pas de brouillon : à traiter par un humain », avec la raison.
 - **Erreur technique** : la page affiche un message clair, sans trace. Pour une erreur ChromaDB (le défaut intermittent connu de la base de recherche), il suffit de relancer. L'avertissement reste journalisé dans la console.
 
-## À savoir avant de présenter
-
-- **Alerte rouge `ungrounded_env_var`** : elle n'a **jamais été observée sur de vrais brouillons**. Sur les 23 brouillons relus du jeu de développement, aucun ne l'a déclenchée. Elle n'est testée que sur des cas construits à la main.
-- **Valeur des alertes en code** : sur les 20 premiers brouillons relus, elles n'ont pas séparé les bons brouillons des dangereux. 5 bons sur 6 ont au moins une alerte, et 3 dangereux sur 5 en ont une (`eval/results/alerts_dev_20261128-1646.json`). Ce sont des tickets de réglage.
-- **Avis du LLM** : ils sont peu fiables avec un modèle de 7 milliards de paramètres. Sur les tickets relus, l'avis de suffisance a jugé toutes les sources insuffisantes, et le vérificateur a signalé 16 brouillons fidèles sur 17.
-
-## Vérification des exemples sur le vrai index (30/11)
+## Vérification des exemples sur le vrai index
 
 Commande : `python scripts/check_examples.py`.
 - La recherche utilise le vrai index. Les tickets du jeu de développement en sont exclus.
@@ -78,15 +72,3 @@ Commande : `python scripts/check_examples.py`.
 
 Un marqueur présent dans une source ne prouve pas qu'elle réponde à la question. Il faut relire les sources affichées. Pour une capture, garder la réécriture activée.
 
-## Capturer des écrans
-
-- **Contenu** : utiliser les **exemples inventés**, de préférence l'exemple vedette. Ne pas mettre dans un fichier versionné le texte d'un ticket du jeu de développement.
-- **Affichage** : thème clair (menu ⋮ > Settings > Light) et fenêtre d'au moins 1 400 px de large. Le mode « wide » est déjà activé.
-- **Captures conseillées** :
-  1. La page d'accueil, avec la barre latérale (modèles et limites).
-  2. Le résultat complet de l'exemple vedette : bandeau, triage, sources et brouillon.
-  3. Les alertes en code et la section « Avis du LLM » dépliée.
-  4. Le tableau des temps et tokens par étape.
-  5. Un cas « pas de brouillon » : saisie libre d'une demande de fonctionnalité.
-- **Outil** : celui du système. Sous Windows, `Win + Maj + S` ; sinon l'extension de capture de page entière du navigateur.
-- **Emplacement** : par exemple `docs/images/`. Aucune capture n'est fournie pour l'instant.

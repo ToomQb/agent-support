@@ -60,3 +60,9 @@ graph TD;
 - **Erreurs** : `LLMError` et `ChromaError` donnent les mêmes statuts que
   l'orchestration séquentielle (`process_ticket_sequential`), que les tests comparent
   au graphe. Toute autre exception remonte.
+
+## Essai de non-régression avec les vrais modèles (2026-11-30)
+
+Un seul ticket du jeu de développement a été traité deux fois en mode assistant, avec qwen2.5:3b pour le triage et qwen2.5:7b pour le reste : une fois par l'orchestration séquentielle (`process_ticket_sequential`), une fois par le graphe. Les deux exécutions ne présentent aucune différence de statut, de raison, de raisons d'alertes en code, d'identifiants de sources ni d'étapes exécutées. Le texte du brouillon n'a pas été comparé, car le déterminisme n'est pas parfait.
+
+C'est un test de fumée, pas une preuve. L'équivalence est vérifiée branche par branche, sans réseau, dans `tests/test_graph.py`.

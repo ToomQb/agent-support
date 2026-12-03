@@ -44,17 +44,19 @@ class FakeCollection:
         # id -> (document, métadonnées, vecteur normalisé) ; l'ordre d'insertion est gardé
         self._items: dict[str, tuple[str, dict[str, Any], np.ndarray]] = {}
 
-    def _vectors(self, texts: list[str]) -> list[np.ndarray]:
+    def _vectors(self, texts: list[str], given: list | None = None) -> list[np.ndarray]:
         result = []
-        for v in self._embed(texts):
+        for v in (given if given is not None else self._embed(texts)):
             v = np.asarray(v, dtype=np.float64)
             norm = np.linalg.norm(v)
             result.append(v / norm if norm else v)
         return result
 
-    def upsert(self, ids: list[str], documents: list[str], metadatas: list[dict]) -> None:
+    def upsert(self, ids: list[str], documents: list[str], metadatas: list[dict],
+               embeddings: list | None = None) -> None:
+        """Comme ChromaDB : des embeddings explicites remplacent la fonction d'embedding."""
         for chunk_id, doc, meta, vec in zip(
-            ids, documents, metadatas, self._vectors(documents), strict=True
+            ids, documents, metadatas, self._vectors(documents, embeddings), strict=True
         ):
             self._items[chunk_id] = (doc, dict(meta), vec)
 

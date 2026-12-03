@@ -7,7 +7,6 @@ Système multi-agents qui traite des tickets GitHub du dépôt ollama/ollama :
 3. rédaction d'une réponse sourcée
 4. vérification que la réponse est appuyée par les sources, sinon escalade vers un humain
 
-Projet de portfolio : le code doit être lisible, testé et expliqué.
 
 ## Stack
 Python 3.12, environnement virtuel .venv, LangGraph, ChromaDB, Ollama

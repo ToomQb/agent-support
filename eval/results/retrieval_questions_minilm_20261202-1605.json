@@ -1,0 +1,98 @@
+{
+  "date": "2026-12-02T16:05:57+01:00",
+  "file": "retrieval_questions.jsonl",
+  "config": {
+    "retriever": "minilm",
+    "embedding_model": "all-MiniLM-L6-v2",
+    "k": 5,
+    "unit": "chunks",
+    "rewrite_model": null
+  },
+  "n": 12,
+  "hits": {
+    "docs_direct": {
+      "hit@1": 10,
+      "hit@3": 10,
+      "hit@5": 12
+    },
+    "merged": {
+      "hit@1": 9,
+      "hit@3": 10,
+      "hit@5": 11
+    }
+  },
+  "questions": [
+    {
+      "id": "q01",
+      "style": "précise",
+      "docs_direct": 1,
+      "merged": 1
+    },
+    {
+      "id": "q02",
+      "style": "précise",
+      "docs_direct": 1,
+      "merged": 1
+    },
+    {
+      "id": "q03",
+      "style": "précise",
+      "docs_direct": 1,
+      "merged": 1
+    },
+    {
+      "id": "q04",
+      "style": "précise",
+      "docs_direct": 1,
+      "merged": 1
+    },
+    {
+      "id": "q05",
+      "style": "précise",
+      "docs_direct": 1,
+      "merged": 1
+    },
+    {
+      "id": "q06",
+      "style": "précise",
+      "docs_direct": 1,
+      "merged": 1
+    },
+    {
+      "id": "q07",
+      "style": "précise",
+      "docs_direct": 4,
+      "merged": 5
+    },
+    {
+      "id": "q08",
+      "style": "précise",
+      "docs_direct": 1,
+      "merged": 1
+    },
+    {
+      "id": "q09",
+      "style": "floue",
+      "docs_direct": 1,
+      "merged": 2
+    },
+    {
+      "id": "q10",
+      "style": "floue",
+      "docs_direct": 1,
+      "merged": 1
+    },
+    {
+      "id": "q11",
+      "style": "floue",
+      "docs_direct": 5,
+      "merged": null
+    },
+    {
+      "id": "q12",
+      "style": "floue",
+      "docs_direct": 1,
+      "merged": 1
+    }
+  ]
+}

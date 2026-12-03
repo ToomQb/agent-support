@@ -1,0 +1,202 @@
+{
+  "date": "2026-12-02T16:07:10+01:00",
+  "dataset": "dev",
+  "config": {
+    "retriever": "hybrid",
+    "embedding_model": "all-MiniLM-L6-v2 + BM25 (RRF)",
+    "k": 5,
+    "sources": "docs seules",
+    "rewrite": true,
+    "rewrite_model": "qwen2.5:7b",
+    "prompt_sha256": {
+      "research_system": "54d247aba16373e79789a3f2697f04f2232f492d3fbc9c6d88db5df30976f13b",
+      "research_user": "364f8ae7b99d7a3324ad9daf274da4628956e487ee7850399b365778943da6f6",
+      "combined": "d732a3260c4b2ceaeeace00e79caa969061f54a79778dabe9eb69ef1b8741c24"
+    }
+  },
+  "candidates_file": "retrieval_candidates.jsonl",
+  "annotations_file": "retrieval_annotations.jsonl",
+  "annotations_sha256": "906b92598565c025341feb9c73b0e4934f5da9504e4ad575292237c9382b8828",
+  "caveats": [
+    "La cible est une page entière : un résultat de la bonne page compte même si le passage remonté ne contient pas la réponse. Les hit@k sont donc optimistes.",
+    "« Aucune page » ne signifie pas « aucune réponse » : la réponse peut se trouver dans une ancienne issue ou une note de version, qui ne sont pas mesurées ici.",
+    "hit@k compte les k premiers CHUNKS (pas les k premières pages distinctes), comme check_retrieval.py : avec k = 5, deux chunks d'une même page occupent deux places.",
+    "Sans réécriture, la requête est le titre seul : une requête pauvre, en particulier pour BM25 (peu de mots exacts à apparier)."
+  ],
+  "annotated": 40,
+  "with_page": 12,
+  "with_complete_page": 5,
+  "none": 28,
+  "not_annotated": 0,
+  "ceiling": {
+    "complete_page": {
+      "correct": 5,
+      "total": 40,
+      "rate": 0.125,
+      "ci95": [
+        0.0546,
+        0.2611
+      ]
+    },
+    "any_page": {
+      "correct": 12,
+      "total": 40,
+      "rate": 0.3,
+      "ci95": [
+        0.1807,
+        0.4543
+      ]
+    },
+    "no_page": {
+      "correct": 28,
+      "total": 40,
+      "rate": 0.7,
+      "ci95": [
+        0.5457,
+        0.8193
+      ]
+    }
+  },
+  "sets": {
+    "all_pages": 12,
+    "complete_only": 5
+  },
+  "hits": {
+    "all_pages": {
+      "direct": {
+        "hit@1": 4,
+        "hit@3": 8,
+        "hit@5": 8
+      },
+      "rewrite": {
+        "hit@1": 2,
+        "hit@3": 6,
+        "hit@5": 8
+      }
+    },
+    "complete_only": {
+      "direct": {
+        "hit@1": 1,
+        "hit@3": 4,
+        "hit@5": 4
+      },
+      "rewrite": {
+        "hit@1": 0,
+        "hit@3": 1,
+        "hit@5": 2
+      }
+    }
+  },
+  "top_score_direct": {
+    "with_page": {
+      "n": 12,
+      "median": 0.031,
+      "min": 0.016,
+      "max": 0.033
+    },
+    "none": {
+      "n": 28,
+      "median": 0.031,
+      "min": 0.027,
+      "max": 0.033
+    }
+  },
+  "tickets": [
+    {
+      "number": 16754,
+      "has_complete": false,
+      "direct_any": null,
+      "direct_complete": null,
+      "rewrite_any": null,
+      "rewrite_complete": null
+    },
+    {
+      "number": 18342,
+      "has_complete": false,
+      "direct_any": null,
+      "direct_complete": null,
+      "rewrite_any": null,
+      "rewrite_complete": null
+    },
+    {
+      "number": 16828,
+      "has_complete": false,
+      "direct_any": null,
+      "direct_complete": null,
+      "rewrite_any": 2,
+      "rewrite_complete": null
+    },
+    {
+      "number": 17350,
+      "has_complete": false,
+      "direct_any": 1,
+      "direct_complete": null,
+      "rewrite_any": 1,
+      "rewrite_complete": null
+    },
+    {
+      "number": 17818,
+      "has_complete": true,
+      "direct_any": 2,
+      "direct_complete": 2,
+      "rewrite_any": 4,
+      "rewrite_complete": 4
+    },
+    {
+      "number": 17756,
+      "has_complete": true,
+      "direct_any": 3,
+      "direct_complete": 3,
+      "rewrite_any": 3,
+      "rewrite_complete": 3
+    },
+    {
+      "number": 17785,
+      "has_complete": true,
+      "direct_any": 1,
+      "direct_complete": 1,
+      "rewrite_any": null,
+      "rewrite_complete": null
+    },
+    {
+      "number": 17788,
+      "has_complete": false,
+      "direct_any": null,
+      "direct_complete": null,
+      "rewrite_any": null,
+      "rewrite_complete": null
+    },
+    {
+      "number": 17290,
+      "has_complete": true,
+      "direct_any": 2,
+      "direct_complete": null,
+      "rewrite_any": 4,
+      "rewrite_complete": null
+    },
+    {
+      "number": 16951,
+      "has_complete": true,
+      "direct_any": 1,
+      "direct_complete": 3,
+      "rewrite_any": 3,
+      "rewrite_complete": null
+    },
+    {
+      "number": 18474,
+      "has_complete": false,
+      "direct_any": 1,
+      "direct_complete": null,
+      "rewrite_any": 1,
+      "rewrite_complete": null
+    },
+    {
+      "number": 16576,
+      "has_complete": false,
+      "direct_any": 3,
+      "direct_complete": null,
+      "rewrite_any": 2,
+      "rewrite_complete": null
+    }
+  ]
+}

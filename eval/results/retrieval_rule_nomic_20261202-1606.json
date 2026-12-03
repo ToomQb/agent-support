@@ -1,0 +1,83 @@
+{
+  "date": "2026-12-02T16:06:46+01:00",
+  "rule": "un changement est gardé si hit@5 regroupé (tickets avec au moins une page + questions de retrieval_questions.jsonl) gagne au moins 3 éléments par rapport à la référence, et si aucun des deux ensembles ne perd plus d'un élément (sans réécriture)",
+  "caveat": "filtre de bon sens et non preuve : l'effectif est faible (une vingtaine d'éléments), un écart de quelques éléments peut venir du hasard",
+  "ceiling_note": "effet plafond : si la référence trouve déjà toutes les questions dans le top 5, les questions ne peuvent que perdre, et le gain de 3 éléments doit venir des tickets ; hit@1 et hit@3 des questions sont donnés à titre d'information, hors règle",
+  "reference": {
+    "config": "minilm",
+    "files": [
+      "retrieval_set_minilm_20261202-1605.json",
+      "retrieval_questions_minilm_20261202-1605.json"
+    ],
+    "tickets": {
+      "hit@1": 1,
+      "hit@3": 5,
+      "hit@5": 7
+    },
+    "tickets_complete": {
+      "hit@1": 0,
+      "hit@3": 2,
+      "hit@5": 2
+    },
+    "n_tickets": 12,
+    "n_tickets_complete": 5,
+    "ticket_misses": [
+      16754,
+      16828,
+      17756,
+      17788,
+      16576
+    ],
+    "questions": {
+      "hit@1": 10,
+      "hit@3": 10,
+      "hit@5": 12
+    },
+    "n_questions": 12,
+    "question_misses": []
+  },
+  "candidate": {
+    "config": "nomic",
+    "files": [
+      "retrieval_set_nomic_20261202-1606.json",
+      "retrieval_questions_nomic_20261202-1606.json"
+    ],
+    "tickets": {
+      "hit@1": 1,
+      "hit@3": 4,
+      "hit@5": 6
+    },
+    "tickets_complete": {
+      "hit@1": 0,
+      "hit@3": 2,
+      "hit@5": 3
+    },
+    "n_tickets": 12,
+    "n_tickets_complete": 5,
+    "ticket_misses": [
+      16754,
+      16828,
+      17788,
+      17290,
+      18474,
+      16576
+    ],
+    "questions": {
+      "hit@1": 9,
+      "hit@3": 11,
+      "hit@5": 12
+    },
+    "n_questions": 12,
+    "question_misses": []
+  },
+  "deltas": {
+    "tickets": -1,
+    "questions": 0
+  },
+  "pooled_delta": -1,
+  "pooled": {
+    "reference": 19,
+    "candidate": 18
+  },
+  "kept": false
+}
